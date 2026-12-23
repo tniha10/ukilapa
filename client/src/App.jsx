@@ -6,6 +6,7 @@ import ProtectedRoute from "./features/auth/ProtectedRoute.jsx";
 import DashboardPage from "./features/dashboard/DashboardPage.jsx";
 import IncidentReportPage from "./features/incidents/IncidentReportPage.jsx";
 import IncidentStatusPage from "./features/incidents/IncidentStatusPage.jsx";
+import ProfilePage from "./features/profile/ProfilePage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
@@ -35,6 +36,9 @@ function Navbar() {
               </Link>
               <Link className="nav-link" to="/dashboard">
                 Dashboard
+              </Link>
+              <Link className="nav-link" to="/profile">
+                Profile
               </Link>
               <span className="nav-user">Hi, {user.fullName}</span>
               <button className="nav-button" type="button" onClick={logout}>
@@ -89,6 +93,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <IncidentStatusPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

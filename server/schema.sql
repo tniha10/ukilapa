@@ -43,3 +43,19 @@ CREATE TABLE IF NOT EXISTS incident_contacts (
 
 CREATE INDEX IF NOT EXISTS idx_incidents_user_id ON incidents(user_id);
 CREATE INDEX IF NOT EXISTS idx_incidents_tracking_id ON incidents(tracking_id);
+
+CREATE TABLE IF NOT EXISTS lawyers (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  full_name TEXT NOT NULL,
+  practice_areas TEXT[] NOT NULL DEFAULT '{}',
+  district TEXT,
+  years_experience INTEGER,
+  languages TEXT,
+  short_bio TEXT,
+  is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lawyers_user_id ON lawyers(user_id);

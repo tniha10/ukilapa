@@ -4,6 +4,8 @@ import { env } from "./config/env.js";
 import healthRoutes from "./features/health/health.routes.js";
 import authRoutes from "./features/auth/auth.routes.js";
 import incidentRoutes from "./features/incidents/incidents.routes.js";
+import profileRoutes from "./features/profile/profile.routes.js";
+import dashboardRoutes from "./features/dashboard/dashboard.routes.js";
 import { errorHandler, notFoundHandler } from "./shared/errorHandler.js";
 
 const app = express();
@@ -18,6 +20,8 @@ app.use(express.json());
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/incidents", incidentRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

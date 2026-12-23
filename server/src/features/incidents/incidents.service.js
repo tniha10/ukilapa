@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import {
   createIncident,
   findIncidentByTrackingId,
+  getIncidentStats as getIncidentStatsFromRepository,
+  getIncidentSummaryByUserId,
   listIncidentsByUserId,
 } from "./incidents.repository.js";
 
@@ -187,4 +189,34 @@ export async function trackIncident(trackingId, ip) {
   }
 
   return toTrackResult(incident);
+}
+
+export async function getMyIncidentSummary(userId) {
+  const row = await getIncidentSummaryByUserId(userId);
+  return {
+    reportCount: row.report_count || 0,
+    latestStatus: row.latest_status || null,
+  };
+}
+
+export async function getIncidentStats() {
+  const stats = await getIncidentStatsFromRepository();
+
+  const byPriority = { critical: 0, high: 0, normal: 0 };
+  for (const row of stats.byPriority) {
+    if (Object.hasOwn(byPriority, row.priority)) {
+      byPriority[row.priority] = row.count;
+    }
+  }
+
+  const byStatus = { submitted: 0 };
+  for (const row of stats.byStatus) {
+    byStatus[row.status] = row.count;
+  }
+
+  return {
+    totalReports: stats.total || 0,
+    byPriority,
+    byStatus,
+  };
 }

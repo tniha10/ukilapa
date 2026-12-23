@@ -79,3 +79,52 @@ export async function findIncidentByTrackingId(trackingId) {
 
   return result.rows[0] || null;
 }
+
+export async function getIncidentSummaryByUserId(userId) {
+  const result = await query(
+    `
+      SELECT
+        COUNT(*)::int AS report_count,
+        (
+          SELECT status
+          FROM incidents
+          WHERE user_id = $1
+          ORDER BY created_at DESC
+          LIMIT 1
+        ) AS latest_status
+      FROM incidents
+      WHERE user_id = $1
+    `,
+    [userId]
+  );
+
+  return result.rows[0] || { report_count: 0, latest_status: null };
+}
+
+export async function getIncidentStats() {
+  const [totalsResult, priorityResult, statusResult] = await Promise.all([
+    query(`SELECT COUNT(*)::int AS total FROM incidents`),
+    query(
+      `
+        SELECT priority, COUNT(*)::int AS count
+        FROM incidents
+        GROUP BY priority
+        ORDER BY priority
+      `
+    ),
+    query(
+      `
+        SELECT status, COUNT(*)::int AS count
+        FROM incidents
+        GROUP BY status
+        ORDER BY status
+      `
+    ),
+  ]);
+
+  return {
+    total: totalsResult.rows[0]?.total || 0,
+    byPriority: priorityResult.rows,
+    byStatus: statusResult.rows,
+  };
+}

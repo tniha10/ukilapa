@@ -73,6 +73,12 @@ export function AuthProvider({ children }) {
     }
   }
 
+  async function refreshUser() {
+    const data = await getCurrentUser();
+    setUser(data.user);
+    return data.user;
+  }
+
   const value = useMemo(
     () => ({
       user,
@@ -81,6 +87,7 @@ export function AuthProvider({ children }) {
       register,
       login,
       logout,
+      refreshUser,
     }),
     [user, loading]
   );

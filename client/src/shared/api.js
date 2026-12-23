@@ -99,3 +99,23 @@ export async function trackIncident(trackingId) {
     auth: true,
   });
 }
+
+export async function getProfile() {
+  return request("/api/profile", {
+    auth: true,
+  });
+}
+
+export async function updateProfile(payload) {
+  return request("/api/profile", {
+    method: "PUT",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function getDashboard() {
+  return request("/api/dashboard", {
+    auth: true,
+  });
+}
