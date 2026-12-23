@@ -7,6 +7,8 @@ import incidentRoutes from "./features/incidents/incidents.routes.js";
 import profileRoutes from "./features/profile/profile.routes.js";
 import dashboardRoutes from "./features/dashboard/dashboard.routes.js";
 import caseRoutes from "./features/cases/cases.routes.js";
+import lawyerRoutes from "./features/lawyers/lawyers.routes.js";
+import consultationRoutes from "./features/consultations/consultations.routes.js";
 import { errorHandler, notFoundHandler } from "./shared/errorHandler.js";
 
 const app = express();
@@ -24,6 +26,8 @@ app.use("/api/incidents", incidentRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/cases", caseRoutes);
+app.use("/api/lawyers", lawyerRoutes);
+app.use("/api/consultations", consultationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

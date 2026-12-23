@@ -8,6 +8,9 @@ import IncidentReportPage from "./features/incidents/IncidentReportPage.jsx";
 import IncidentStatusPage from "./features/incidents/IncidentStatusPage.jsx";
 import ProfilePage from "./features/profile/ProfilePage.jsx";
 import CasesPage from "./features/cases/CasesPage.jsx";
+import LawyersPage from "./features/lawyers/LawyersPage.jsx";
+import LawyerProfilePage from "./features/lawyers/LawyerProfilePage.jsx";
+import ConsultationsPage from "./features/consultations/ConsultationsPage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
@@ -15,6 +18,7 @@ function Navbar() {
   const { user, logout, loading } = useAuth();
   const isReporter = user?.role === "client" || user?.role === "witness";
   const isClient = user?.role === "client";
+  const canUseConsultations = user?.role === "client" || user?.role === "lawyer" || user?.role === "admin";
 
   return (
     <header className="site-header">
@@ -39,6 +43,14 @@ function Navbar() {
               {isClient && (
                 <Link className="nav-link" to="/cases">
                   Case Summaries
+                </Link>
+              )}
+              <Link className="nav-link" to="/lawyers">
+                Lawyers
+              </Link>
+              {canUseConsultations && (
+                <Link className="nav-link" to="/consultations">
+                  Consultations
                 </Link>
               )}
               <Link className="nav-link" to="/dashboard">
@@ -116,6 +128,30 @@ export default function App() {
               element={
                 <ProtectedRoute roles={["client"]}>
                   <CasesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/lawyers"
+              element={
+                <ProtectedRoute>
+                  <LawyersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/lawyer/:id"
+              element={
+                <ProtectedRoute>
+                  <LawyerProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/consultations"
+              element={
+                <ProtectedRoute roles={["client", "lawyer", "admin"]}>
+                  <ConsultationsPage />
                 </ProtectedRoute>
               }
             />

@@ -111,3 +111,17 @@ export async function getCaseSummaryStatsByUserId(userId) {
 
   return result.rows[0] || { summary_count: 0, latest_title: null };
 }
+
+export async function findCaseSummaryById(id) {
+  const result = await query(
+    `
+      SELECT ${COLUMNS}
+      FROM case_summaries
+      WHERE id = $1
+      LIMIT 1
+    `,
+    [id]
+  );
+
+  return result.rows[0] || null;
+}

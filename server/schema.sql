@@ -60,6 +60,39 @@ CREATE TABLE IF NOT EXISTS lawyers (
 
 CREATE INDEX IF NOT EXISTS idx_lawyers_user_id ON lawyers(user_id);
 
+ALTER TABLE lawyers ALTER COLUMN user_id DROP NOT NULL;
+
+CREATE TABLE IF NOT EXISTS consultation_requests (
+  id TEXT PRIMARY KEY,
+  lawyer_id TEXT NOT NULL REFERENCES lawyers(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  message TEXT NOT NULL,
+  contact_phone TEXT,
+  case_summary_id TEXT REFERENCES case_summaries(id) ON DELETE SET NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_consultation_requests_lawyer_id ON consultation_requests(lawyer_id);
+CREATE INDEX IF NOT EXISTS idx_consultation_requests_user_id ON consultation_requests(user_id);
+
+CREATE TABLE IF NOT EXISTS consultation_messages (
+  id TEXT PRIMARY KEY,
+  request_id TEXT NOT NULL REFERENCES consultation_requests(id) ON DELETE CASCADE,
+  sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_consultation_messages_request_id ON consultation_messages(request_id);
+
+INSERT INTO lawyers (id, user_id, full_name, practice_areas, district, years_experience, languages, short_bio, is_verified, is_sample)
+VALUES
+  ('sample-lawyer-1', NULL, 'Adv. Nusrat Rahman', ARRAY['Domestic violence and dowry-related violence', 'Family law'], 'Dhaka', 8, 'Bangla, English', 'Sample profile for directory demonstration. Special focus on family safety and legal support.', FALSE, TRUE),
+  ('sample-lawyer-2', NULL, 'Adv. Farzana Akter', ARRAY['Child custody', 'Divorce and maintenance'], 'Chattogram', 6, 'Bangla, English', 'Sample profile for directory demonstration. Supports clients with family and custody matters.', FALSE, TRUE),
+  ('sample-lawyer-3', NULL, 'Adv. Samira Hossain', ARRAY['Sexual harassment', 'Gender-based discrimination'], 'Sylhet', 10, 'Bangla, English', 'Sample profile for directory demonstration. Focused on workplace and rights-based cases.', FALSE, TRUE)
+ON CONFLICT (id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS case_summaries (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

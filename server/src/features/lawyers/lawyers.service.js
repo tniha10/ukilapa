@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { findLawyerByUserId, upsertLawyerByUserId } from "./lawyers.repository.js";
+import { findLawyerById, findLawyerByUserId, listLawyers, upsertLawyerByUserId } from "./lawyers.repository.js";
 
 function makeHttpError(status, message) {
   const error = new Error(message);
@@ -68,6 +68,23 @@ function toPublicLawyer(row) {
   };
 }
 
+function toDirectoryLawyer(row) {
+  // No email or phone.
+  const lawyer = toPublicLawyer(row);
+  if (!lawyer) return null;
+  return {
+    id: lawyer.id,
+    fullName: lawyer.fullName,
+    practiceAreas: lawyer.practiceAreas,
+    district: lawyer.district,
+    yearsExperience: lawyer.yearsExperience,
+    languages: lawyer.languages,
+    shortBio: lawyer.shortBio,
+    isVerified: lawyer.isVerified,
+    isSample: lawyer.isSample,
+  };
+}
+
 export async function getLawyerProfile(userId) {
   const row = await findLawyerByUserId(userId);
   return toPublicLawyer(row);
@@ -95,5 +112,35 @@ export async function saveLawyerProfile(userId, payload) {
     yearsExperience,
   });
 
+  return toPublicLawyer(row);
+}
+
+export async function searchLawyers(filters = {}) {
+  const name = normalizeText(filters.name);
+  const practiceArea = normalizeText(filters.practiceArea);
+  const district = normalizeText(filters.district);
+
+  const rows = await listLawyers({
+    name: name || null,
+    practiceArea: practiceArea || null,
+    district: district || null,
+  });
+
+  return rows.map(toDirectoryLawyer);
+}
+
+export async function getLawyerById(id) {
+  const row = await findLawyerById(normalizeText(id));
+  if (!row) {
+    throw makeHttpError(404, "Lawyer not found");
+  }
+  return toDirectoryLawyer(row);
+}
+
+export async function getLawyerForConsultation(id) {
+  const row = await findLawyerById(normalizeText(id));
+  if (!row) {
+    throw makeHttpError(404, "Lawyer not found");
+  }
   return toPublicLawyer(row);
 }

@@ -1,6 +1,7 @@
 import { getIncidentStats, getMyIncidentSummary } from "../incidents/incidents.service.js";
 import { getProfile, getUsersByRoleSummary } from "../profile/profile.service.js";
 import { getMyCaseSummaryStats } from "../cases/cases.service.js";
+import { getConsultationPreview } from "../consultations/consultations.service.js";
 
 function makeHttpError(status, message) {
   const error = new Error(message);
@@ -17,11 +18,15 @@ export async function getDashboardForUser(user) {
     const reportSummary = await getMyIncidentSummary(user.id);
 
     if (user.role === "client") {
-      const caseSummary = await getMyCaseSummaryStats(user.id);
+      const [caseSummary, consultationPreview] = await Promise.all([
+        getMyCaseSummaryStats(user.id),
+        getConsultationPreview(user),
+      ]);
       return {
         role: user.role,
         reportSummary,
         caseSummary,
+        consultationPreview,
       };
     }
 
@@ -32,7 +37,10 @@ export async function getDashboardForUser(user) {
   }
 
   if (user.role === "lawyer") {
-    const { profile, lawyerProfile } = await getProfile(user.id);
+    const [{ profile, lawyerProfile }, consultationPreview] = await Promise.all([
+      getProfile(user.id),
+      getConsultationPreview(user),
+    ]);
     return {
       role: user.role,
       profileSummary: {
@@ -43,19 +51,22 @@ export async function getDashboardForUser(user) {
         bio: profile.bio,
       },
       lawyerProfile,
+      consultationPreview,
     };
   }
 
   if (user.role === "admin") {
-    const [usersByRole, incidentStats] = await Promise.all([
+    const [usersByRole, incidentStats, consultationPreview] = await Promise.all([
       getUsersByRoleSummary(),
       getIncidentStats(),
+      getConsultationPreview(user),
     ]);
 
     return {
       role: user.role,
       usersByRole,
       incidentStats,
+      consultationPreview,
     };
   }
 

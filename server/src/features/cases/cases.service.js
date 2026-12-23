@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import {
   createCaseSummary,
+  findCaseSummaryById,
   findCaseSummaryByIdForUser,
   getCaseSummaryStatsByUserId,
   listCaseSummariesByUserId,
@@ -169,4 +170,16 @@ export async function getMyCaseSummaryStats(userId) {
     summaryCount: row.summary_count || 0,
     latestTitle: row.latest_title || null,
   };
+}
+
+export async function getOwnedCaseSummary(userId, caseId) {
+  return getMyCase(userId, caseId);
+}
+
+export async function getCaseSummaryByIdForAuthorizedAccess(caseId) {
+  const row = await findCaseSummaryById(caseId);
+  if (!row) {
+    throw makeHttpError(404, "Case summary not found");
+  }
+  return toPublicCase(row);
 }

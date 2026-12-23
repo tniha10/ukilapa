@@ -80,6 +80,17 @@ export default function DashboardPage() {
                 <Link to="/cases">Open case summaries</Link>
               </p>
             </div>
+
+            <div className="section-block">
+              <h2 className="section-title">Consultations</h2>
+              <div className="stats-grid">
+                <StatCard label="Requests" value={dashboard.consultationPreview?.requestCount ?? 0} />
+                <StatCard label="Latest status" value={dashboard.consultationPreview?.latestStatus || "No requests yet"} />
+              </div>
+              <p className="muted">
+                <Link to="/consultations">View consultations</Link> · <Link to="/lawyers">Find a lawyer</Link>
+              </p>
+            </div>
           </div>
         )}
 
@@ -149,6 +160,17 @@ export default function DashboardPage() {
                 <Link className="link-button" to="/profile">Edit profile</Link>
               </div>
             </div>
+
+            <div className="section-block">
+              <h2 className="section-title">Consultations</h2>
+              <div className="stats-grid">
+                <StatCard label="Requests" value={dashboard.consultationPreview?.requestCount ?? 0} />
+                <StatCard label="Latest status" value={dashboard.consultationPreview?.latestStatus || "No requests yet"} />
+              </div>
+              <p className="muted">
+                <Link to="/consultations">View consultations</Link>
+              </p>
+            </div>
           </div>
         )}
 
@@ -174,6 +196,17 @@ export default function DashboardPage() {
                 <StatCard label="Normal" value={dashboard.incidentStats.byPriority.normal} />
                 <StatCard label="Submitted" value={dashboard.incidentStats.byStatus.submitted ?? 0} />
               </div>
+            </div>
+
+            <div className="section-block">
+              <h2 className="section-title">Consultations</h2>
+              <div className="stats-grid">
+                <StatCard label="Total requests" value={dashboard.consultationPreview?.totalRequests ?? 0} />
+                <StatCard label="Pending requests" value={dashboard.consultationPreview?.pendingRequests ?? 0} />
+              </div>
+              <p className="muted">
+                <Link to="/consultations">View consultations</Link>
+              </p>
             </div>
           </div>
         )}

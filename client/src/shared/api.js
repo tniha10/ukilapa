@@ -161,3 +161,52 @@ export async function updateCaseSummary(id, payload) {
     auth: true,
   });
 }
+
+export async function getLawyers(params = {}) {
+  const search = new URLSearchParams();
+  if (params.name) search.set("name", params.name);
+  if (params.practiceArea) search.set("practiceArea", params.practiceArea);
+  if (params.district) search.set("district", params.district);
+  const query = search.toString();
+  return request(`/api/lawyers${query ? `?${query}` : ""}`, { auth: true });
+}
+
+export async function getLawyer(id) {
+  return request(`/api/lawyers/${encodeURIComponent(id)}`, { auth: true });
+}
+
+export async function createConsultationRequest(payload) {
+  return request("/api/consultations", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function getConsultations() {
+  return request("/api/consultations", { auth: true });
+}
+
+export async function updateConsultationStatus(id, status) {
+  return request(`/api/consultations/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    body: { status },
+    auth: true,
+  });
+}
+
+export async function getConsultationMessages(id) {
+  return request(`/api/consultations/${encodeURIComponent(id)}/messages`, { auth: true });
+}
+
+export async function sendConsultationMessage(id, body) {
+  return request(`/api/consultations/${encodeURIComponent(id)}/messages`, {
+    method: "POST",
+    body: { body },
+    auth: true,
+  });
+}
+
+export async function getAttachedConsultationSummary(id) {
+  return request(`/api/consultations/${encodeURIComponent(id)}/attached-summary`, { auth: true });
+}
