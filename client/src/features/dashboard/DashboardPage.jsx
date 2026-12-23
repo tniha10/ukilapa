@@ -56,6 +56,7 @@ export default function DashboardPage() {
             <div className="actions-row">
               <Link className="link-button" to="/profile">Go to Profile</Link>
               <Link className="link-button secondary" to="/incidents">Report an Incident</Link>
+              <Link className="link-button secondary" to="/cases">Case Summaries</Link>
             </div>
 
             <div className="section-block">
@@ -66,6 +67,17 @@ export default function DashboardPage() {
               </div>
               <p className="muted">
                 <Link to="/incidents/status">View report status and My Reports</Link>
+              </p>
+            </div>
+
+            <div className="section-block">
+              <h2 className="section-title">Case summaries</h2>
+              <div className="stats-grid">
+                <StatCard label="Summaries saved" value={dashboard.caseSummary?.summaryCount ?? 0} />
+                <StatCard label="Latest summary" value={dashboard.caseSummary?.latestTitle || "No summaries yet"} />
+              </div>
+              <p className="muted">
+                <Link to="/cases">Open case summaries</Link>
               </p>
             </div>
           </div>

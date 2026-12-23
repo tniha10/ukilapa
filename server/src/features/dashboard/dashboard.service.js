@@ -1,5 +1,6 @@
 import { getIncidentStats, getMyIncidentSummary } from "../incidents/incidents.service.js";
 import { getProfile, getUsersByRoleSummary } from "../profile/profile.service.js";
+import { getMyCaseSummaryStats } from "../cases/cases.service.js";
 
 function makeHttpError(status, message) {
   const error = new Error(message);
@@ -14,6 +15,16 @@ export async function getDashboardForUser(user) {
 
   if (user.role === "client" || user.role === "witness") {
     const reportSummary = await getMyIncidentSummary(user.id);
+
+    if (user.role === "client") {
+      const caseSummary = await getMyCaseSummaryStats(user.id);
+      return {
+        role: user.role,
+        reportSummary,
+        caseSummary,
+      };
+    }
+
     return {
       role: user.role,
       reportSummary,

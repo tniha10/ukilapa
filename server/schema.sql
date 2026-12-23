@@ -59,3 +59,20 @@ CREATE TABLE IF NOT EXISTS lawyers (
 );
 
 CREATE INDEX IF NOT EXISTS idx_lawyers_user_id ON lawyers(user_id);
+
+CREATE TABLE IF NOT EXISTS case_summaries (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  parties TEXT NOT NULL,
+  incident_date DATE,
+  facts TEXT NOT NULL,
+  desired_outcome TEXT,
+  summary TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_case_summaries_user_id ON case_summaries(user_id);

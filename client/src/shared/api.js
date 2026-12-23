@@ -119,3 +119,45 @@ export async function getDashboard() {
     auth: true,
   });
 }
+
+export async function getCaseCategories() {
+  return request("/api/cases/categories", {
+    auth: true,
+  });
+}
+
+export async function generateCaseDraft(payload) {
+  return request("/api/cases/draft", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function createCaseSummary(payload) {
+  return request("/api/cases", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function getMyCaseSummaries() {
+  return request("/api/cases", {
+    auth: true,
+  });
+}
+
+export async function getCaseSummary(id) {
+  return request(`/api/cases/${encodeURIComponent(id)}`, {
+    auth: true,
+  });
+}
+
+export async function updateCaseSummary(id, payload) {
+  return request(`/api/cases/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: payload,
+    auth: true,
+  });
+}

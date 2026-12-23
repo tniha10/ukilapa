@@ -7,12 +7,14 @@ import DashboardPage from "./features/dashboard/DashboardPage.jsx";
 import IncidentReportPage from "./features/incidents/IncidentReportPage.jsx";
 import IncidentStatusPage from "./features/incidents/IncidentStatusPage.jsx";
 import ProfilePage from "./features/profile/ProfilePage.jsx";
+import CasesPage from "./features/cases/CasesPage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
 function Navbar() {
   const { user, logout, loading } = useAuth();
   const isReporter = user?.role === "client" || user?.role === "witness";
+  const isClient = user?.role === "client";
 
   return (
     <header className="site-header">
@@ -34,6 +36,11 @@ function Navbar() {
               <Link className="nav-link" to="/incidents/status">
                 Report Status
               </Link>
+              {isClient && (
+                <Link className="nav-link" to="/cases">
+                  Case Summaries
+                </Link>
+              )}
               <Link className="nav-link" to="/dashboard">
                 Dashboard
               </Link>
@@ -101,6 +108,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cases"
+              element={
+                <ProtectedRoute roles={["client"]}>
+                  <CasesPage />
                 </ProtectedRoute>
               }
             />
