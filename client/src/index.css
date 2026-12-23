@@ -1,0 +1,150 @@
+:root {
+  --bg: #fbf7f8;
+  --surface: #ffffff;
+  --text: #2b2230;
+  --muted: #6b5f72;
+  --accent: #8a3d5c;
+  --accent-soft: #f3e6eb;
+  --border: #eadde3;
+  --ok: #2f7a57;
+  --bad: #b24a4a;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: linear-gradient(180deg, #fbf7f8 0%, #f6eff2 100%);
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.container {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.header-inner {
+  padding: 1rem 0;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.page {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.card {
+  width: min(680px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(74, 40, 56, 0.06);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+  color: #3a2230;
+}
+
+.lead {
+  margin: 1rem 0 0;
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+.status {
+  margin-top: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  flex-wrap: wrap;
+}
+
+.status-label {
+  color: var(--muted);
+}
+
+.status-value {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-reachable {
+  color: var(--ok);
+}
+
+.status-unreachable,
+.status-unexpected-response {
+  color: var(--bad);
+}
+
+.status-checking {
+  color: var(--muted);
+}
+
+.link-button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.link-button:hover {
+  filter: brightness(0.95);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 2rem 0;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+}
