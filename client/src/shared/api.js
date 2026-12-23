@@ -79,3 +79,23 @@ export async function getCurrentUser() {
     auth: true,
   });
 }
+
+export async function createIncident(payload) {
+  return request("/api/incidents", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function getMyIncidents() {
+  return request("/api/incidents/mine", {
+    auth: true,
+  });
+}
+
+export async function trackIncident(trackingId) {
+  return request(`/api/incidents/track/${encodeURIComponent(trackingId)}`, {
+    auth: true,
+  });
+}

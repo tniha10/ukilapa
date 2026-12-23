@@ -4,11 +4,14 @@ import LoginPage from "./features/auth/LoginPage.jsx";
 import RegisterPage from "./features/auth/RegisterPage.jsx";
 import ProtectedRoute from "./features/auth/ProtectedRoute.jsx";
 import DashboardPage from "./features/dashboard/DashboardPage.jsx";
+import IncidentReportPage from "./features/incidents/IncidentReportPage.jsx";
+import IncidentStatusPage from "./features/incidents/IncidentStatusPage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
 function Navbar() {
   const { user, logout, loading } = useAuth();
+  const isReporter = user?.role === "client" || user?.role === "witness";
 
   return (
     <header className="site-header">
@@ -20,8 +23,16 @@ function Navbar() {
           <Link className="nav-link" to="/">
             Home
           </Link>
-          {!loading && user ? (
+          {!loading && user && (
             <>
+              {isReporter && (
+                <Link className="nav-link" to="/incidents">
+                  Report Incident
+                </Link>
+              )}
+              <Link className="nav-link" to="/incidents/status">
+                Report Status
+              </Link>
               <Link className="nav-link" to="/dashboard">
                 Dashboard
               </Link>
@@ -30,17 +41,16 @@ function Navbar() {
                 Log out
               </button>
             </>
-          ) : (
-            !loading && (
-              <>
-                <Link className="nav-link" to="/login">
-                  Log in
-                </Link>
-                <Link className="nav-link nav-link-primary" to="/register">
-                  Register
-                </Link>
-              </>
-            )
+          )}
+          {!loading && !user && (
+            <>
+              <Link className="nav-link" to="/login">
+                Log in
+              </Link>
+              <Link className="nav-link nav-link-primary" to="/register">
+                Register
+              </Link>
+            </>
           )}
         </nav>
       </div>
@@ -63,6 +73,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/incidents"
+              element={
+                <ProtectedRoute roles={["client", "witness"]}>
+                  <IncidentReportPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/incidents/status"
+              element={
+                <ProtectedRoute>
+                  <IncidentStatusPage />
                 </ProtectedRoute>
               }
             />

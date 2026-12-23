@@ -20,3 +20,26 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS incidents (
+  id TEXT PRIMARY KEY,
+  tracking_id TEXT NOT NULL UNIQUE,
+  user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  incident_type TEXT NOT NULL,
+  incident_date DATE NOT NULL,
+  district TEXT NOT NULL,
+  description TEXT NOT NULL,
+  urgency_answer TEXT NOT NULL,
+  priority TEXT NOT NULL,
+  consent BOOLEAN NOT NULL,
+  status TEXT NOT NULL DEFAULT 'submitted',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS incident_contacts (
+  incident_id TEXT PRIMARY KEY REFERENCES incidents(id) ON DELETE CASCADE,
+  contact_phone TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_incidents_user_id ON incidents(user_id);
+CREATE INDEX IF NOT EXISTS idx_incidents_tracking_id ON incidents(tracking_id);

@@ -298,6 +298,192 @@ h1 {
   text-transform: capitalize;
 }
 
+.wide-card {
+  width: min(760px, 100%);
+}
+
+.warning-box {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: #fff6f2;
+  border: 1px solid #f2d8cf;
+  color: #7a3a2f;
+}
+
+.warning-box p {
+  margin: 0.35rem 0 0;
+}
+
+.warning-title {
+  margin: 0;
+  font-weight: 700;
+  color: #8a2f2f;
+}
+
+.notice-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: #f8f4fa;
+  border: 1px solid #e6dbe9;
+  color: #5a4563;
+}
+
+.notice-box p {
+  margin: 0;
+}
+
+.field textarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #d9cbd2;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  resize: vertical;
+}
+
+.field textarea:focus {
+  outline: 2px solid #ead1db;
+  border-color: #c89aad;
+}
+
+.fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0;
+}
+
+.fieldset legend {
+  padding: 0 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #3f3244;
+}
+
+.radio-group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.radio-option {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  color: var(--text);
+}
+
+.radio-option input {
+  margin-top: 0.25rem;
+}
+
+.checkbox-field {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.checkbox-field input {
+  margin-top: 0.25rem;
+}
+
+.tracking-box {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid #ead7df;
+}
+
+.tracking-id {
+  margin: 0.35rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  word-break: break-word;
+  color: #5a2940;
+}
+
+.note {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.actions {
+  margin-top: 0.5rem;
+}
+
+.page-stack {
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.inline-form .button {
+  width: fit-content;
+}
+
+.result-box {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.muted {
+  color: var(--muted);
+  margin-top: 1rem;
+}
+
+.section-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  color: #3a2230;
+}
+
+.report-list {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.report-item {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fffafc;
+}
+
+.report-item-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.report-tracking {
+  font-weight: 700;
+  color: #4a2a3a;
+  word-break: break-word;
+}
+
+.report-meta {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.report-meta strong {
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .page {
     padding: 2rem 0;
