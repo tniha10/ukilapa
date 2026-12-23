@@ -1,11 +1,81 @@
 const API_URL = import.meta.env.VITE_API_URL;
+const TOKEN_KEY = "ukilapa_token";
 
-export async function checkHealth() {
-  const response = await fetch(`${API_URL}/api/health`);
+export function getStoredToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
 
-  if (!response.ok) {
-    throw new Error("Health check failed");
+export function setStoredToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearStoredToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request(path, { method = "GET", body, auth = false } = {}) {
+  const headers = {};
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
   }
 
-  return response.json();
+  if (auth) {
+    const token = getStoredToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = data?.error || "Request failed";
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+export async function checkHealth() {
+  return request("/api/health");
+}
+
+export async function registerUser(payload) {
+  return request("/api/auth/register", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export async function loginUser(payload) {
+  return request("/api/auth/login", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export async function logoutUser() {
+  return request("/api/auth/logout", {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export async function getCurrentUser() {
+  return request("/api/auth/me", {
+    auth: true,
+  });
 }

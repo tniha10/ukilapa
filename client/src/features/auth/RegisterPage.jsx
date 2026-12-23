@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext.jsx";
+
+const initialForm = {
+  fullName: "",
+  email: "",
+  phone: "",
+  password: "",
+  role: "client",
+};
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState(initialForm);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    try {
+      await register(form);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Registration failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="page">
+      <section className="card form-card">
+        <p className="eyebrow">Create account</p>
+        <h1>Register</h1>
+        <p className="lead">Create an account to access UkilApa services.</p>
+
+        <form className="form" onSubmit={handleSubmit}>
+          <label className="field">
+            <span>Full name</span>
+            <input
+              name="fullName"
+              type="text"
+              value={form.fullName}
+              onChange={handleChange}
+              minLength={2}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Email</span>
+            <input
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </label>
+
+          <label className="field">
+            <span>Phone (optional)</span>
+            <input
+              name="phone"
+              type="tel"
+              value={form.phone}
+              onChange={handleChange}
+              placeholder="e.g. 01XXXXXXXXX"
+            />
+          </label>
+
+          <label className="field">
+            <span>Role</span>
+            <select name="role" value={form.role} onChange={handleChange}>
+              <option value="client">Client</option>
+              <option value="witness">Witness</option>
+              <option value="lawyer">Lawyer</option>
+            </select>
+          </label>
+
+          <label className="field">
+            <span>Password</span>
+            <input
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+              minLength={8}
+              required
+            />
+          </label>
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+
+          <button className="button" type="submit" disabled={submitting}>
+            {submitting ? "Creating account..." : "Register"}
+          </button>
+        </form>
+
+        <p className="form-footer">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </section>
+    </main>
+  );
+}

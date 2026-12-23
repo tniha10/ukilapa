@@ -1,21 +1,75 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./features/auth/AuthContext.jsx";
+import LoginPage from "./features/auth/LoginPage.jsx";
+import RegisterPage from "./features/auth/RegisterPage.jsx";
+import ProtectedRoute from "./features/auth/ProtectedRoute.jsx";
+import DashboardPage from "./features/dashboard/DashboardPage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
+function Navbar() {
+  const { user, logout, loading } = useAuth();
+
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link className="brand brand-link" to="/">
+          UkilApa
+        </Link>
+        <nav className="nav" aria-label="Main navigation">
+          <Link className="nav-link" to="/">
+            Home
+          </Link>
+          {!loading && user ? (
+            <>
+              <Link className="nav-link" to="/dashboard">
+                Dashboard
+              </Link>
+              <span className="nav-user">Hi, {user.fullName}</span>
+              <button className="nav-button" type="button" onClick={logout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            !loading && (
+              <>
+                <Link className="nav-link" to="/login">
+                  Log in
+                </Link>
+                <Link className="nav-link nav-link-primary" to="/register">
+                  Register
+                </Link>
+              </>
+            )
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="app">
-        <header className="site-header">
-          <div className="container header-inner">
-            <span className="brand">UkilApa</span>
-          </div>
-        </header>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="app">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
