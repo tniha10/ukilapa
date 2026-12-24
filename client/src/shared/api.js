@@ -327,3 +327,11 @@ export async function deleteAdminResource(id) {
     auth: true,
   });
 }
+
+export async function askAssistant(question) {
+  return request("/api/assistant/ask", {
+    method: "POST",
+    body: { question },
+    auth: true,
+  });
+}

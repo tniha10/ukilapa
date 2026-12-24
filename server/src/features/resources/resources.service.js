@@ -47,6 +47,15 @@ function validateSourceDate(value) {
   return date;
 }
 
+function validateContent(value) {
+  const content = normalizeText(value);
+  if (!content) return null;
+  if (content.length > 20000) {
+    throw makeHttpError(400, "Content must be 20000 characters or fewer");
+  }
+  return content;
+}
+
 function validateResourcePayload(payload) {
   const title = normalizeText(payload.title);
   if (title.length < 2 || title.length > 200) {
@@ -63,6 +72,7 @@ function validateResourcePayload(payload) {
     sourceUrl: validateSourceUrl(payload.sourceUrl),
     topic,
     sourceDate: validateSourceDate(payload.sourceDate),
+    content: validateContent(payload.content),
   };
 }
 
@@ -74,6 +84,7 @@ function toResource(row) {
     sourceUrl: row.source_url,
     topic: row.topic,
     sourceDate: row.source_date,
+    content: row.content,
     status: row.status,
     createdAt: row.created_at,
   };

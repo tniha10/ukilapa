@@ -11,6 +11,7 @@ import CasesPage from "./features/cases/CasesPage.jsx";
 import LawyersPage from "./features/lawyers/LawyersPage.jsx";
 import LawyerProfilePage from "./features/lawyers/LawyerProfilePage.jsx";
 import ConsultationsPage from "./features/consultations/ConsultationsPage.jsx";
+import AssistantPage from "./features/assistant/AssistantPage.jsx";
 import AdminIncidentsPage from "./features/admin/AdminIncidentsPage.jsx";
 import AdminLawyersPage from "./features/admin/AdminLawyersPage.jsx";
 import AdminUsersPage from "./features/admin/AdminUsersPage.jsx";
@@ -58,6 +59,9 @@ function Navbar() {
                   Consultations
                 </Link>
               )}
+              <Link className="nav-link" to="/assistant">
+                Legal Assistant
+              </Link>
               {isAdmin && (
                 <>
                   <Link className="nav-link" to="/admin/incidents">
@@ -173,6 +177,14 @@ export default function App() {
               element={
                 <ProtectedRoute roles={["client", "lawyer", "admin"]}>
                   <ConsultationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assistant"
+              element={
+                <ProtectedRoute>
+                  <AssistantPage />
                 </ProtectedRoute>
               }
             />

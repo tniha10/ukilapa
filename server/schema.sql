@@ -161,3 +161,5 @@ CREATE TABLE IF NOT EXISTS legal_resources (
 );
 
 CREATE INDEX IF NOT EXISTS idx_legal_resources_status ON legal_resources(status);
+
+ALTER TABLE legal_resources ADD COLUMN IF NOT EXISTS content TEXT;

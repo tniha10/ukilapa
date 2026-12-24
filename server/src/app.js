@@ -12,6 +12,7 @@ import consultationRoutes from "./features/consultations/consultations.routes.js
 import referralRoutes from "./features/referrals/referrals.routes.js";
 import userRoutes from "./features/users/users.routes.js";
 import resourceRoutes from "./features/resources/resources.routes.js";
+import assistantRoutes from "./features/assistant/assistant.routes.js";
 import { errorHandler, notFoundHandler } from "./shared/errorHandler.js";
 
 const app = express();
@@ -34,6 +35,7 @@ app.use("/api/consultations", consultationRoutes);
 app.use("/api/referrals", referralRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/resources", resourceRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -13,6 +13,7 @@ const EMPTY_FORM = {
   sourceUrl: "",
   topic: "",
   sourceDate: "",
+  content: "",
 };
 
 function formatDate(value) {
@@ -83,6 +84,7 @@ export default function AdminResourcesPage() {
       sourceUrl: resource.sourceUrl || "",
       topic: resource.topic || "",
       sourceDate: resource.sourceDate || "",
+      content: resource.content || "",
     });
     setError("");
     setMessage("");
@@ -141,6 +143,7 @@ export default function AdminResourcesPage() {
                   <span><strong>Source date:</strong> {formatDate(resource.sourceDate)}</span>
                   <span><strong>URL:</strong> {resource.sourceUrl}</span>
                 </div>
+                {resource.content && <p className="summary-text">{resource.content}</p>}
                 <div className="actions-row" style={{ marginTop: "0.75rem" }}>
                   <button
                     className="nav-button"
@@ -240,6 +243,15 @@ export default function AdminResourcesPage() {
                 />
               </label>
             </div>
+            <label className="field">
+              <span>Content (verified passage used by the legal assistant)</span>
+              <textarea
+                rows={6}
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                placeholder="Paste the approved source text here"
+              />
+            </label>
             <div className="actions-row">
               <button className="button secondary-button" type="submit" disabled={working}>
                 {editingId ? "Save resource" : "Add resource"}
