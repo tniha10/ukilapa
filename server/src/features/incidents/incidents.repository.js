@@ -128,3 +128,130 @@ export async function getIncidentStats() {
     byStatus: statusResult.rows,
   };
 }
+
+export async function listIncidentsForAdmin() {
+  const result = await query(
+    `
+      SELECT
+        id,
+        tracking_id,
+        incident_type,
+        incident_date,
+        district,
+        priority,
+        status,
+        category,
+        created_at
+      FROM incidents
+      ORDER BY
+        CASE priority
+          WHEN 'critical' THEN 1
+          WHEN 'high' THEN 2
+          WHEN 'normal' THEN 3
+          ELSE 4
+        END,
+        created_at DESC
+    `
+  );
+  return result.rows;
+}
+
+export async function findIncidentByIdForAdmin(id) {
+  const result = await query(
+    `
+      SELECT
+        id,
+        tracking_id,
+        incident_type,
+        incident_date,
+        district,
+        description,
+        urgency_answer,
+        priority,
+        status,
+        category,
+        created_at
+      FROM incidents
+      WHERE id = $1
+      LIMIT 1
+    `,
+    [id]
+  );
+  return result.rows[0] || null;
+}
+
+export async function listIncidentNotes(incidentId) {
+  const result = await query(
+    `
+      SELECT id, incident_id, note, created_at
+      FROM incident_notes
+      WHERE incident_id = $1
+      ORDER BY created_at ASC
+    `,
+    [incidentId]
+  );
+  return result.rows;
+}
+
+export async function listIncidentStatusHistory(incidentId) {
+  const result = await query(
+    `
+      SELECT id, actor_id, entity_type, entity_id, from_status, to_status, created_at
+      FROM audit_log
+      WHERE entity_type = 'incident' AND entity_id = $1
+      ORDER BY created_at ASC
+    `,
+    [incidentId]
+  );
+  return result.rows;
+}
+
+export async function addIncidentNote(record) {
+  const result = await query(
+    `
+      INSERT INTO incident_notes (id, incident_id, reviewer_id, note)
+      VALUES ($1, $2, $3, $4)
+      RETURNING id, incident_id, note, created_at
+    `,
+    [record.id, record.incidentId, record.reviewerId, record.note]
+  );
+  return result.rows[0];
+}
+
+export async function updateIncidentCategory(incidentId, category) {
+  const result = await query(
+    `
+      UPDATE incidents
+      SET category = $2
+      WHERE id = $1
+      RETURNING id, category
+    `,
+    [incidentId, category]
+  );
+  return result.rows[0] || null;
+}
+
+export async function updateIncidentStatusWithAudit(client, { incidentId, actorId, fromStatus, toStatus, auditId }) {
+  const updated = await client.query(
+    `
+      UPDATE incidents
+      SET status = $2
+      WHERE id = $1
+      RETURNING id, status
+    `,
+    [incidentId, toStatus]
+  );
+
+  const incident = updated.rows[0] || null;
+  if (!incident) return null;
+
+  await client.query(
+    `
+      INSERT INTO audit_log (id, actor_id, entity_type, entity_id, from_status, to_status)
+      VALUES ($1, $2, 'incident', $3, $4, $5)
+    `,
+    [auditId, actorId, incidentId, fromStatus, toStatus]
+  );
+
+  return incident;
+}

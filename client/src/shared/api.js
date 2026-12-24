@@ -210,3 +210,47 @@ export async function sendConsultationMessage(id, body) {
 export async function getAttachedConsultationSummary(id) {
   return request(`/api/consultations/${encodeURIComponent(id)}/attached-summary`, { auth: true });
 }
+
+export async function getAdminIncidents() {
+  return request("/api/incidents/admin", { auth: true });
+}
+
+export async function getAdminIncidentDetail(id) {
+  return request(`/api/incidents/admin/${encodeURIComponent(id)}`, { auth: true });
+}
+
+export async function updateAdminIncidentCategory(id, category) {
+  return request(`/api/incidents/admin/${encodeURIComponent(id)}/category`, {
+    method: "PATCH",
+    body: { category },
+    auth: true,
+  });
+}
+
+export async function addAdminIncidentNote(id, note) {
+  return request(`/api/incidents/admin/${encodeURIComponent(id)}/notes`, {
+    method: "POST",
+    body: { note },
+    auth: true,
+  });
+}
+
+export async function updateAdminIncidentStatus(id, status) {
+  return request(`/api/incidents/admin/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    body: { status },
+    auth: true,
+  });
+}
+
+export async function getAdminLawyers() {
+  return request("/api/lawyers/admin/list", { auth: true });
+}
+
+export async function updateLawyerVerification(id, isVerified) {
+  return request(`/api/lawyers/admin/${encodeURIComponent(id)}/verification`, {
+    method: "PATCH",
+    body: { isVerified },
+    auth: true,
+  });
+}

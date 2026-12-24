@@ -1,8 +1,13 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../../shared/authMiddleware.js";
 import {
+  addAdminIncidentNote,
+  changeIncidentStatus,
   createIncidentReport,
+  getAdminIncidentDetail,
   getMyIncidents,
+  listAdminIncidents,
+  setIncidentCategory,
   trackIncident,
 } from "./incidents.service.js";
 
@@ -21,6 +26,51 @@ router.get("/mine", requireAuth, requireRole("client", "witness"), async (req, r
   try {
     const incidents = await getMyIncidents(req.user.id);
     res.json({ incidents });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/admin", requireAuth, requireRole("admin"), async (req, res, next) => {
+  try {
+    const incidents = await listAdminIncidents();
+    res.json({ incidents });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/admin/:id", requireAuth, requireRole("admin"), async (req, res, next) => {
+  try {
+    const incident = await getAdminIncidentDetail(req.params.id);
+    res.json({ incident });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/admin/:id/category", requireAuth, requireRole("admin"), async (req, res, next) => {
+  try {
+    const result = await setIncidentCategory(req.params.id, req.body?.category);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/admin/:id/notes", requireAuth, requireRole("admin"), async (req, res, next) => {
+  try {
+    const note = await addAdminIncidentNote(req.params.id, req.user.id, req.body?.note);
+    res.status(201).json({ note });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/admin/:id/status", requireAuth, requireRole("admin"), async (req, res, next) => {
+  try {
+    const result = await changeIncidentStatus(req.params.id, req.user.id, req.body?.status);
+    res.json(result);
   } catch (error) {
     next(error);
   }

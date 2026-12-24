@@ -1,10 +1,18 @@
 import crypto from "node:crypto";
+import { withTransaction } from "../../config/db.js";
 import {
+  addIncidentNote,
   createIncident,
+  findIncidentByIdForAdmin,
   findIncidentByTrackingId,
   getIncidentStats as getIncidentStatsFromRepository,
   getIncidentSummaryByUserId,
+  listIncidentNotes,
+  listIncidentStatusHistory,
   listIncidentsByUserId,
+  listIncidentsForAdmin,
+  updateIncidentCategory,
+  updateIncidentStatusWithAudit,
 } from "./incidents.repository.js";
 
 const ALLOWED_TYPES = new Set([
@@ -23,6 +31,7 @@ const URGENCY_TO_PRIORITY = {
 };
 
 const PHONE_PATTERN = /^[0-9+()\-\s]{7,20}$/;
+const ALLOWED_STATUSES = new Set(["submitted", "under_review", "connected_to_support", "closed"]);
 
 const trackingLookups = new Map();
 const TRACKING_WINDOW_MS = 15 * 60 * 1000;
@@ -219,4 +228,143 @@ export async function getIncidentStats() {
     byPriority,
     byStatus,
   };
+}
+
+function toAdminIncidentListItem(row) {
+  return {
+    id: row.id,
+    trackingId: row.tracking_id,
+    incidentType: row.incident_type,
+    incidentDate: row.incident_date,
+    district: row.district,
+    priority: row.priority,
+    status: row.status,
+    category: row.category || null,
+    createdAt: row.created_at,
+  };
+}
+
+function toAdminIncidentDetail(row, notes, history) {
+  return {
+    id: row.id,
+    trackingId: row.tracking_id,
+    incidentType: row.incident_type,
+    incidentDate: row.incident_date,
+    district: row.district,
+    description: row.description,
+    urgencyAnswer: row.urgency_answer,
+    priority: row.priority,
+    status: row.status,
+    category: row.category || null,
+    createdAt: row.created_at,
+    submitter: "Anonymous Witness",
+    notes: notes.map((note) => ({
+      id: note.id,
+      note: note.note,
+      createdAt: note.created_at,
+    })),
+    statusHistory: history.map((entry) => ({
+      id: entry.id,
+      fromStatus: entry.from_status,
+      toStatus: entry.to_status,
+      createdAt: entry.created_at,
+    })),
+  };
+}
+
+export async function listAdminIncidents() {
+  const rows = await listIncidentsForAdmin();
+  return rows.map(toAdminIncidentListItem);
+}
+
+export async function getAdminIncidentDetail(id) {
+  const row = await findIncidentByIdForAdmin(normalizeText(id));
+  if (!row) {
+    throw makeHttpError(404, "Incident not found");
+  }
+
+  const [notes, history] = await Promise.all([
+    listIncidentNotes(row.id),
+    listIncidentStatusHistory(row.id),
+  ]);
+
+  return toAdminIncidentDetail(row, notes, history);
+}
+
+export async function setIncidentCategory(id, category) {
+  const incidentId = normalizeText(id);
+  const normalizedCategory = normalizeText(category);
+  if (!normalizedCategory) {
+    throw makeHttpError(400, "Category is required");
+  }
+  if (normalizedCategory.length > 100) {
+    throw makeHttpError(400, "Category is too long");
+  }
+
+  const updated = await updateIncidentCategory(incidentId, normalizedCategory);
+  if (!updated) {
+    throw makeHttpError(404, "Incident not found");
+  }
+
+  return { id: updated.id, category: updated.category };
+}
+
+export async function addAdminIncidentNote(incidentId, reviewerId, note) {
+  const normalizedNote = normalizeText(note);
+  if (!normalizedNote) {
+    throw makeHttpError(400, "Note is required");
+  }
+  if (normalizedNote.length > 2000) {
+    throw makeHttpError(400, "Note is too long");
+  }
+
+  const incident = await findIncidentByIdForAdmin(normalizeText(incidentId));
+  if (!incident) {
+    throw makeHttpError(404, "Incident not found");
+  }
+
+  const created = await addIncidentNote({
+    id: crypto.randomUUID(),
+    incidentId: incident.id,
+    reviewerId,
+    note: normalizedNote,
+  });
+
+  return {
+    id: created.id,
+    note: created.note,
+    createdAt: created.created_at,
+  };
+}
+
+export async function changeIncidentStatus(incidentId, actorId, nextStatus) {
+  const normalizedStatus = normalizeText(nextStatus).toLowerCase();
+  if (!ALLOWED_STATUSES.has(normalizedStatus)) {
+    throw makeHttpError(400, "Invalid status");
+  }
+
+  const incident = await findIncidentByIdForAdmin(normalizeText(incidentId));
+  if (!incident) {
+    throw makeHttpError(404, "Incident not found");
+  }
+
+  if (incident.status === normalizedStatus) {
+    return { id: incident.id, status: incident.status, changed: false };
+  }
+
+  const updated = await withTransaction(async (client) => {
+    return updateIncidentStatusWithAudit(client, {
+      incidentId: incident.id,
+      actorId,
+      fromStatus: incident.status,
+      toStatus: normalizedStatus,
+      auditId: crypto.randomUUID(),
+    });
+  });
+
+  if (!updated) {
+    throw makeHttpError(404, "Incident not found");
+  }
+
+  return { id: updated.id, status: updated.status, changed: true };
 }

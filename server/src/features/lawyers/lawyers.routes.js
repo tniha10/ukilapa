@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { requireAuth } from "../../shared/authMiddleware.js";
-import { getLawyerById, searchLawyers } from "./lawyers.service.js";
+import { requireAuth, requireRole } from "../../shared/authMiddleware.js";
+import { getLawyerById, listAdminLawyers, searchLawyers, setLawyerVerification } from "./lawyers.service.js";
 
 const router = Router();
 
@@ -14,6 +14,24 @@ router.get("/", async (req, res, next) => {
       district: req.query.district,
     });
     res.json({ lawyers });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/admin/list", requireRole("admin"), async (req, res, next) => {
+  try {
+    const lawyers = await listAdminLawyers();
+    res.json({ lawyers });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/admin/:id/verification", requireRole("admin"), async (req, res, next) => {
+  try {
+    const lawyer = await setLawyerVerification(req.params.id, req.body?.isVerified, req.user.id);
+    res.json({ lawyer });
   } catch (error) {
     next(error);
   }

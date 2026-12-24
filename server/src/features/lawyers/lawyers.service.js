@@ -1,5 +1,13 @@
 import crypto from "node:crypto";
-import { findLawyerById, findLawyerByUserId, listLawyers, upsertLawyerByUserId } from "./lawyers.repository.js";
+import { withTransaction } from "../../config/db.js";
+import {
+  findLawyerById,
+  findLawyerByUserId,
+  listLawyers,
+  listLawyersForAdmin,
+  updateLawyerVerificationWithAudit,
+  upsertLawyerByUserId,
+} from "./lawyers.repository.js";
 
 function makeHttpError(status, message) {
   const error = new Error(message);
@@ -143,4 +151,38 @@ export async function getLawyerForConsultation(id) {
     throw makeHttpError(404, "Lawyer not found");
   }
   return toPublicLawyer(row);
+}
+
+export async function listAdminLawyers() {
+  const rows = await listLawyersForAdmin();
+  return rows.map(toPublicLawyer);
+}
+
+export async function setLawyerVerification(lawyerId, isVerified, actorId) {
+  const row = await findLawyerById(normalizeText(lawyerId));
+  if (!row) {
+    throw makeHttpError(404, "Lawyer not found");
+  }
+  if (row.is_sample) {
+    throw makeHttpError(400, "Sample records cannot be verified or unverified");
+  }
+
+  if (Boolean(row.is_verified) === Boolean(isVerified)) {
+    return toPublicLawyer(row);
+  }
+
+  const updated = await withTransaction(async (client) => {
+    return updateLawyerVerificationWithAudit(client, {
+      lawyerId: row.id,
+      isVerified: Boolean(isVerified),
+      actorId,
+      auditId: crypto.randomUUID(),
+    });
+  });
+
+  if (!updated) {
+    throw makeHttpError(404, "Lawyer not found");
+  }
+
+  return toPublicLawyer(updated);
 }

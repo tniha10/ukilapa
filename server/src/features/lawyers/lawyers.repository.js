@@ -51,6 +51,44 @@ export async function findLawyerById(id) {
   return result.rows[0] || null;
 }
 
+export async function listLawyersForAdmin() {
+  const result = await query(
+    `
+      SELECT ${COLUMNS}
+      FROM lawyers
+      ORDER BY is_sample ASC, created_at DESC
+    `
+  );
+  return result.rows;
+}
+
+export async function updateLawyerVerificationWithAudit(client, { lawyerId, isVerified, actorId, auditId }) {
+  const updated = await client.query(
+    `
+      UPDATE lawyers
+      SET is_verified = $2,
+          verified_by = $3,
+          verified_at = $4
+      WHERE id = $1
+      RETURNING ${COLUMNS}
+    `,
+    [lawyerId, isVerified, actorId, isVerified ? new Date().toISOString() : null]
+  );
+
+  const lawyer = updated.rows[0] || null;
+  if (!lawyer) return null;
+
+  await client.query(
+    `
+      INSERT INTO audit_log (id, actor_id, entity_type, entity_id, from_status, to_status)
+      VALUES ($1, $2, 'lawyer_verification', $3, $4, $5)
+    `,
+    [auditId, actorId, lawyerId, isVerified ? "unverified" : "verified", isVerified ? "verified" : "unverified"]
+  );
+
+  return lawyer;
+}
+
 export async function findLawyerByUserId(userId) {
   const result = await query(
     `
