@@ -47,13 +47,13 @@ function validateSourceDate(value) {
   return date;
 }
 
-function validateContent(value) {
-  const content = normalizeText(value);
-  if (!content) return null;
-  if (content.length > 20000) {
-    throw makeHttpError(400, "Content must be 20000 characters or fewer");
+function validateOptionalText(value, maxLength, label) {
+  const text = normalizeText(value);
+  if (!text) return null;
+  if (text.length > maxLength) {
+    throw makeHttpError(400, `${label} must be ${maxLength} characters or fewer`);
   }
-  return content;
+  return text;
 }
 
 function validateResourcePayload(payload) {
@@ -67,12 +67,22 @@ function validateResourcePayload(payload) {
     throw makeHttpError(400, "Topic must be between 2 and 100 characters");
   }
 
+  const textBn = validateOptionalText(payload.textBn, 20000, "Bangla text");
+  const textEn = validateOptionalText(payload.textEn, 20000, "English text");
+  if (!textBn && !textEn) {
+    throw makeHttpError(400, "At least one of Bangla text or English text is required");
+  }
+
   return {
     title,
     sourceUrl: validateSourceUrl(payload.sourceUrl),
     topic,
     sourceDate: validateSourceDate(payload.sourceDate),
-    content: validateContent(payload.content),
+    content: validateOptionalText(payload.content, 20000, "Content"),
+    lawName: validateOptionalText(payload.lawName, 200, "Law name"),
+    section: validateOptionalText(payload.section, 200, "Section"),
+    textBn,
+    textEn,
   };
 }
 
@@ -85,6 +95,10 @@ function toResource(row) {
     topic: row.topic,
     sourceDate: row.source_date,
     content: row.content,
+    lawName: row.law_name,
+    section: row.section,
+    textBn: row.text_bn,
+    textEn: row.text_en,
     status: row.status,
     createdAt: row.created_at,
   };

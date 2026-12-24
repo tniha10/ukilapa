@@ -6,7 +6,7 @@ const router = Router();
 
 router.post("/ask", requireAuth, async (req, res, next) => {
   try {
-    const result = await askLegalAssistant(req.body?.question);
+    const result = await askLegalAssistant(req.body?.question, req.body?.lang);
     res.json(result);
   } catch (error) {
     next(error);

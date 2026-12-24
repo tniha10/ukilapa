@@ -13,6 +13,10 @@ const EMPTY_FORM = {
   sourceUrl: "",
   topic: "",
   sourceDate: "",
+  lawName: "",
+  section: "",
+  textBn: "",
+  textEn: "",
   content: "",
 };
 
@@ -57,6 +61,10 @@ export default function AdminResourcesPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!form.textBn.trim() && !form.textEn.trim()) {
+      setError("Enter Bangla text or English text (at least one is required).");
+      return;
+    }
     setWorking(true);
     setError("");
     setMessage("");
@@ -84,6 +92,10 @@ export default function AdminResourcesPage() {
       sourceUrl: resource.sourceUrl || "",
       topic: resource.topic || "",
       sourceDate: resource.sourceDate || "",
+      lawName: resource.lawName || "",
+      section: resource.section || "",
+      textBn: resource.textBn || "",
+      textEn: resource.textEn || "",
       content: resource.content || "",
     });
     setError("");
@@ -140,9 +152,13 @@ export default function AdminResourcesPage() {
                 </div>
                 <div className="report-meta">
                   <span><strong>Topic:</strong> {resource.topic}</span>
+                  {resource.lawName && <span><strong>Law:</strong> {resource.lawName}</span>}
+                  {resource.section && <span><strong>Section:</strong> {resource.section}</span>}
                   <span><strong>Source date:</strong> {formatDate(resource.sourceDate)}</span>
                   <span><strong>URL:</strong> {resource.sourceUrl}</span>
                 </div>
+                {resource.textBn && <p className="summary-text"><strong>Bangla text:</strong> {resource.textBn}</p>}
+                {resource.textEn && <p className="summary-text"><strong>English text:</strong> {resource.textEn}</p>}
                 {resource.content && <p className="summary-text">{resource.content}</p>}
                 <div className="actions-row" style={{ marginTop: "0.75rem" }}>
                   <button
@@ -243,6 +259,44 @@ export default function AdminResourcesPage() {
                 />
               </label>
             </div>
+            <div className="filter-grid">
+              <label className="field">
+                <span>Law name</span>
+                <input
+                  type="text"
+                  value={form.lawName}
+                  onChange={(e) => setForm({ ...form, lawName: e.target.value })}
+                  placeholder="Name of the law"
+                />
+              </label>
+              <label className="field">
+                <span>Section</span>
+                <input
+                  type="text"
+                  value={form.section}
+                  onChange={(e) => setForm({ ...form, section: e.target.value })}
+                  placeholder="Section or provision"
+                />
+              </label>
+            </div>
+            <label className="field">
+              <span>Bangla text (at least one of Bangla or English text is required)</span>
+              <textarea
+                rows={5}
+                value={form.textBn}
+                onChange={(e) => setForm({ ...form, textBn: e.target.value })}
+                placeholder="অনুমোদিত বাংলা পাঠ এখানে দিন"
+              />
+            </label>
+            <label className="field">
+              <span>English text</span>
+              <textarea
+                rows={5}
+                value={form.textEn}
+                onChange={(e) => setForm({ ...form, textEn: e.target.value })}
+                placeholder="Paste the approved English passage here"
+              />
+            </label>
             <label className="field">
               <span>Content (verified passage used by the legal assistant)</span>
               <textarea

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { askAssistant } from "../../shared/api.js";
+import { useLanguage } from "../../shared/LanguageContext.jsx";
 
 function formatDate(value) {
   if (!value) return "Date not set";
@@ -9,6 +10,7 @@ function formatDate(value) {
 }
 
 export default function AssistantPage() {
+  const { language } = useLanguage();
   const [question, setQuestion] = useState("");
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -22,13 +24,14 @@ export default function AssistantPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await askAssistant(normalizedQuestion);
+      const data = await askAssistant(normalizedQuestion, language);
       setHistory((previous) => [
         ...previous,
         {
           id: `${Date.now()}-${previous.length}`,
           question: normalizedQuestion,
           answer: data.answer || "",
+          results: data.results || [],
           sources: data.sources || [],
         },
       ]);
@@ -46,23 +49,28 @@ export default function AssistantPage() {
         <p className="eyebrow">Legal assistant</p>
         <h1>Ask a question</h1>
         <p className="lead">
-          Search approved legal resources in English or Bangla. Answers are passages from verified
-          sources only, shown with their source dates.
+          Describe your situation in English or Bangla. The assistant explains which approved
+          laws may be relevant, using passages from verified sources only.
         </p>
 
         <div className="notice-box" role="note">
           <p><strong>This is preliminary information, not legal advice or a substitute for a lawyer.</strong></p>
+          <p>
+            Questions are sent to an external AI service. Do not include names, phone numbers or
+            addresses.
+          </p>
         </div>
 
         <form className="form" onSubmit={handleSubmit}>
           <label className="field">
-            <span>Your question</span>
+            <span>Describe what is happening</span>
             <textarea
-              rows={3}
+              rows={4}
               required
+              maxLength={2000}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Type your question in English or Bangla"
+              placeholder="Describe what is happening, without names, phone numbers or addresses"
             />
           </label>
           <div className="actions-row">
@@ -84,9 +92,33 @@ export default function AssistantPage() {
             <div className="report-list">
               {history.map((item) => (
                 <article key={item.id} className="report-item">
-                  <p className="small-text"><strong>Question:</strong> {item.question}</p>
+                  <p className="small-text"><strong>Describe what is happening:</strong> {item.question}</p>
                   <p className="summary-text">{item.answer}</p>
-                  {item.sources.length > 0 ? (
+                  {item.results.length > 0 ? (
+                    <div className="section-block">
+                      {item.results.map((result, index) => (
+                        <div key={`${result.resourceId}-${index}`} className="section-block">
+                          <p className="small-text">
+                            {result.lawName && <><strong>Law:</strong> {result.lawName} </>}
+                            {result.section && <><strong>Section:</strong> {result.section}</>}
+                            {!result.lawName && !result.section && <strong>Relevant legal source</strong>}
+                          </p>
+                          <blockquote className="summary-text">“{result.quote}”</blockquote>
+                          <p className="summary-text">{result.explanation}</p>
+                          <p className="small-text">
+                            {result.url ? (
+                              <a href={result.url} target="_blank" rel="noopener noreferrer">
+                                {result.title || result.url}
+                              </a>
+                            ) : (
+                              result.title || "Untitled source"
+                            )}
+                            {" "}— {formatDate(result.date)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : item.sources.length > 0 ? (
                     <div className="section-block">
                       <p className="small-text"><strong>Sources</strong></p>
                       <ul className="source-list">
