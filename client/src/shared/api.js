@@ -235,10 +235,10 @@ export async function addAdminIncidentNote(id, note) {
   });
 }
 
-export async function updateAdminIncidentStatus(id, status) {
+export async function updateAdminIncidentStatus(id, status, extra = {}) {
   return request(`/api/incidents/admin/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
-    body: { status },
+    body: { status, ...extra },
     auth: true,
   });
 }
@@ -251,6 +251,79 @@ export async function updateLawyerVerification(id, isVerified) {
   return request(`/api/lawyers/admin/${encodeURIComponent(id)}/verification`, {
     method: "PATCH",
     body: { isVerified },
+    auth: true,
+  });
+}
+
+export async function getAdminReferrals(incidentId) {
+  return request(`/api/referrals/incident/${encodeURIComponent(incidentId)}`, { auth: true });
+}
+
+export async function createAdminReferral(incidentId, payload) {
+  return request(`/api/referrals/incident/${encodeURIComponent(incidentId)}`, {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function updateAdminReferral(id, payload) {
+  return request(`/api/referrals/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function getAdminUsers(role) {
+  const query = role ? `?role=${encodeURIComponent(role)}` : "";
+  return request(`/api/users${query}`, { auth: true });
+}
+
+export async function deactivateAdminUser(id) {
+  return request(`/api/users/${encodeURIComponent(id)}/deactivate`, {
+    method: "PATCH",
+    auth: true,
+  });
+}
+
+export async function deleteAdminUser(id) {
+  return request(`/api/users/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    auth: true,
+  });
+}
+
+export async function getAdminResources() {
+  return request("/api/resources", { auth: true });
+}
+
+export async function createAdminResource(payload) {
+  return request("/api/resources", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function updateAdminResource(id, payload) {
+  return request(`/api/resources/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: payload,
+    auth: true,
+  });
+}
+
+export async function retireAdminResource(id) {
+  return request(`/api/resources/${encodeURIComponent(id)}/retire`, {
+    method: "PATCH",
+    auth: true,
+  });
+}
+
+export async function deleteAdminResource(id) {
+  return request(`/api/resources/${encodeURIComponent(id)}`, {
+    method: "DELETE",
     auth: true,
   });
 }

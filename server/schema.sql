@@ -135,3 +135,29 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_log_entity ON audit_log(entity_type, entity_id);
+
+CREATE TABLE IF NOT EXISTS referrals (
+  id TEXT PRIMARY KEY,
+  incident_id TEXT NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
+  authority_name TEXT NOT NULL,
+  referral_date DATE NOT NULL,
+  reference_details TEXT,
+  follow_up TEXT,
+  outcome TEXT,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_referrals_incident_id ON referrals(incident_id);
+
+CREATE TABLE IF NOT EXISTS legal_resources (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  source_date DATE,
+  status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'retired')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_legal_resources_status ON legal_resources(status);

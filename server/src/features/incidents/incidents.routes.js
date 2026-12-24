@@ -69,7 +69,7 @@ router.post("/admin/:id/notes", requireAuth, requireRole("admin"), async (req, r
 
 router.patch("/admin/:id/status", requireAuth, requireRole("admin"), async (req, res, next) => {
   try {
-    const result = await changeIncidentStatus(req.params.id, req.user.id, req.body?.status);
+    const result = await changeIncidentStatus(req.params.id, req.user.id, req.body?.status, req.body?.outcome);
     res.json(result);
   } catch (error) {
     next(error);

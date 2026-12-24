@@ -9,6 +9,9 @@ import dashboardRoutes from "./features/dashboard/dashboard.routes.js";
 import caseRoutes from "./features/cases/cases.routes.js";
 import lawyerRoutes from "./features/lawyers/lawyers.routes.js";
 import consultationRoutes from "./features/consultations/consultations.routes.js";
+import referralRoutes from "./features/referrals/referrals.routes.js";
+import userRoutes from "./features/users/users.routes.js";
+import resourceRoutes from "./features/resources/resources.routes.js";
 import { errorHandler, notFoundHandler } from "./shared/errorHandler.js";
 
 const app = express();
@@ -28,6 +31,9 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/cases", caseRoutes);
 app.use("/api/lawyers", lawyerRoutes);
 app.use("/api/consultations", consultationRoutes);
+app.use("/api/referrals", referralRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/resources", resourceRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

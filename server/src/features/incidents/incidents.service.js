@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { withTransaction } from "../../config/db.js";
+import { getRecordedOutcome, recordReferralOutcome } from "../referrals/referrals.service.js";
 import {
   addIncidentNote,
   createIncident,
@@ -31,7 +32,15 @@ const URGENCY_TO_PRIORITY = {
 };
 
 const PHONE_PATTERN = /^[0-9+()\-\s]{7,20}$/;
-const ALLOWED_STATUSES = new Set(["submitted", "under_review", "connected_to_support", "closed"]);
+const ALLOWED_STATUSES = new Set([
+  "submitted",
+  "under_review",
+  "connected_to_support",
+  "referred",
+  "in_progress",
+  "resolved",
+  "closed",
+]);
 
 const trackingLookups = new Map();
 const TRACKING_WINDOW_MS = 15 * 60 * 1000;
@@ -218,7 +227,15 @@ export async function getIncidentStats() {
     }
   }
 
-  const byStatus = { submitted: 0 };
+  const byStatus = {
+    submitted: 0,
+    under_review: 0,
+    connected_to_support: 0,
+    referred: 0,
+    in_progress: 0,
+    resolved: 0,
+    closed: 0,
+  };
   for (const row of stats.byStatus) {
     byStatus[row.status] = row.count;
   }
@@ -337,7 +354,7 @@ export async function addAdminIncidentNote(incidentId, reviewerId, note) {
   };
 }
 
-export async function changeIncidentStatus(incidentId, actorId, nextStatus) {
+export async function changeIncidentStatus(incidentId, actorId, nextStatus, outcome) {
   const normalizedStatus = normalizeText(nextStatus).toLowerCase();
   if (!ALLOWED_STATUSES.has(normalizedStatus)) {
     throw makeHttpError(400, "Invalid status");
@@ -346,6 +363,16 @@ export async function changeIncidentStatus(incidentId, actorId, nextStatus) {
   const incident = await findIncidentByIdForAdmin(normalizeText(incidentId));
   if (!incident) {
     throw makeHttpError(404, "Incident not found");
+  }
+
+  if (normalizedStatus === "resolved") {
+    const normalizedOutcome = normalizeText(outcome);
+    if (normalizedOutcome) {
+      await recordReferralOutcome(incident.id, normalizedOutcome);
+    }
+    if (!(await getRecordedOutcome(incident.id))) {
+      throw makeHttpError(400, "A recorded referral outcome is required before resolving a report");
+    }
   }
 
   if (incident.status === normalizedStatus) {

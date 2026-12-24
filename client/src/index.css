@@ -719,6 +719,19 @@ h1 {
   background: #fff;
 }
 
+.confirm-box {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #fff6f2;
+  border: 1px solid #f2d8cf;
+  color: #7a3a2f;
+}
+
+.confirm-box p {
+  margin: 0 0 0.6rem;
+}
+
 @media (max-width: 640px) {
   .page {
     padding: 2rem 0;

@@ -1,13 +1,32 @@
 import { useEffect, useState } from "react";
 import {
   addAdminIncidentNote,
+  createAdminReferral,
   getAdminIncidentDetail,
   getAdminIncidents,
+  getAdminReferrals,
   updateAdminIncidentCategory,
   updateAdminIncidentStatus,
+  updateAdminReferral,
 } from "../../shared/api.js";
 
-const STATUS_OPTIONS = ["submitted", "under_review", "connected_to_support", "closed"];
+const STATUS_OPTIONS = [
+  "submitted",
+  "under_review",
+  "connected_to_support",
+  "referred",
+  "in_progress",
+  "resolved",
+  "closed",
+];
+
+const EMPTY_REFERRAL_FORM = {
+  authorityName: "",
+  referralDate: "",
+  referenceDetails: "",
+  followUp: "",
+  outcome: "",
+};
 
 function formatDate(value) {
   if (!value) return "-";
@@ -37,6 +56,13 @@ export default function AdminIncidentsPage() {
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const [working, setWorking] = useState(false);
+  const [referrals, setReferrals] = useState([]);
+  const [referralsLoading, setReferralsLoading] = useState(false);
+  const [referralsError, setReferralsError] = useState("");
+  const [referralForm, setReferralForm] = useState(EMPTY_REFERRAL_FORM);
+  const [editingReferralId, setEditingReferralId] = useState(null);
+  const [contactVerified, setContactVerified] = useState(false);
+  const [resolutionOutcome, setResolutionOutcome] = useState("");
 
   async function loadIncidents() {
     setLoading(true);
@@ -54,15 +80,23 @@ export default function AdminIncidentsPage() {
   async function loadDetail(id) {
     setDetailLoading(true);
     setDetailError("");
+    setReferralsLoading(true);
+    setReferralsError("");
     try {
-      const data = await getAdminIncidentDetail(id);
-      setDetail(data.incident);
-      setCategory(data.incident.category || "");
+      const [detailData, referralData] = await Promise.all([
+        getAdminIncidentDetail(id),
+        getAdminReferrals(id),
+      ]);
+      setDetail(detailData.incident);
+      setCategory(detailData.incident.category || "");
+      setReferrals(referralData.referrals || []);
     } catch (err) {
       setDetailError(err.message || "Could not load incident detail.");
       setDetail(null);
+      setReferrals([]);
     } finally {
       setDetailLoading(false);
+      setReferralsLoading(false);
     }
   }
 
@@ -72,11 +106,19 @@ export default function AdminIncidentsPage() {
 
   const visible = tab === "urgent" ? incidents.filter((i) => i.priority === "critical") : incidents;
 
+  function resetReferralForm() {
+    setReferralForm(EMPTY_REFERRAL_FORM);
+    setEditingReferralId(null);
+    setContactVerified(false);
+  }
+
   async function handleSelect(id) {
     setSelectedId(id);
     setActionMessage("");
     setActionError("");
     setNote("");
+    setResolutionOutcome("");
+    resetReferralForm();
     await loadDetail(id);
   }
 
@@ -91,6 +133,24 @@ export default function AdminIncidentsPage() {
       await Promise.all([loadIncidents(), loadDetail(detail.id)]);
     } catch (err) {
       setActionError(err.message || "Could not update category.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function handleStatusChange(status) {
+    if (!detail) return;
+    setWorking(true);
+    setActionError("");
+    setActionMessage("");
+    try {
+      const outcome = status === "resolved" ? resolutionOutcome.trim() : "";
+      await updateAdminIncidentStatus(detail.id, status, outcome ? { outcome } : undefined);
+      setResolutionOutcome("");
+      setActionMessage("Status updated.");
+      await Promise.all([loadIncidents(), loadDetail(detail.id)]);
+    } catch (err) {
+      setActionError(err.message || "Could not update status.");
     } finally {
       setWorking(false);
     }
@@ -114,17 +174,44 @@ export default function AdminIncidentsPage() {
     }
   }
 
-  async function handleStatusChange(status) {
+  function startReferralEdit(referral) {
+    setEditingReferralId(referral.id);
+    setReferralForm({
+      authorityName: referral.authorityName || "",
+      referralDate: referral.referralDate || "",
+      referenceDetails: referral.referenceDetails || "",
+      followUp: referral.followUp || "",
+      outcome: referral.outcome || "",
+    });
+    setContactVerified(false);
+    setActionError("");
+    setActionMessage("");
+  }
+
+  async function handleReferralSubmit(event) {
+    event.preventDefault();
     if (!detail) return;
+    if (!contactVerified) {
+      setActionError("Confirm that the contact is verified before saving a referral.");
+      return;
+    }
+
     setWorking(true);
     setActionError("");
     setActionMessage("");
     try {
-      await updateAdminIncidentStatus(detail.id, status);
-      setActionMessage("Status updated.");
-      await Promise.all([loadIncidents(), loadDetail(detail.id)]);
+      const payload = { ...referralForm, contactVerified };
+      if (editingReferralId) {
+        await updateAdminReferral(editingReferralId, payload);
+        setActionMessage("Referral updated.");
+      } else {
+        await createAdminReferral(detail.id, payload);
+        setActionMessage("Referral added.");
+      }
+      resetReferralForm();
+      await loadDetail(detail.id);
     } catch (err) {
-      setActionError(err.message || "Could not update status.");
+      setActionError(err.message || "Could not save referral.");
     } finally {
       setWorking(false);
     }
@@ -226,6 +313,116 @@ export default function AdminIncidentsPage() {
                     </button>
                   ))}
                 </div>
+                <label className="field" style={{ marginTop: "0.75rem" }}>
+                  <span>Resolution outcome (required to mark resolved; recorded on the latest referral)</span>
+                  <input
+                    type="text"
+                    value={resolutionOutcome}
+                    onChange={(e) => setResolutionOutcome(e.target.value)}
+                    placeholder="Optional if an outcome is already recorded on a referral"
+                  />
+                </label>
+              </div>
+
+              <div className="section-block">
+                <h3 className="subsection-title">Referrals</h3>
+                {referralsLoading && <p className="muted">Loading referrals...</p>}
+                {referralsError && <p className="form-error" role="alert">{referralsError}</p>}
+                {!referralsLoading && !referralsError && referrals.length === 0 && (
+                  <p className="muted">No referrals recorded. Referring never resolves a report.</p>
+                )}
+                {!referralsLoading && !referralsError && referrals.length > 0 && (
+                  <div className="report-list">
+                    {referrals.map((referral) => (
+                      <article key={referral.id} className="report-item">
+                        <div className="report-item-header">
+                          <span className="report-tracking">{referral.authorityName}</span>
+                          <span className="role-badge">{formatDate(referral.referralDate)}</span>
+                        </div>
+                        <div className="report-meta">
+                          <span><strong>Reference:</strong> {referral.referenceDetails || "Not set"}</span>
+                          <span><strong>Follow up:</strong> {referral.followUp || "Not set"}</span>
+                          <span><strong>Outcome:</strong> {referral.outcome || "Not recorded"}</span>
+                        </div>
+                        <div className="actions-row" style={{ marginTop: "0.75rem" }}>
+                          <button className="nav-button" type="button" disabled={working} onClick={() => startReferralEdit(referral)}>
+                            Edit referral
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+
+                <form className="form" onSubmit={handleReferralSubmit}>
+                  <h4 className="subsection-title">{editingReferralId ? "Edit referral" : "Add referral"}</h4>
+                  <div className="filter-grid">
+                    <label className="field">
+                      <span>Authority name</span>
+                      <input
+                        type="text"
+                        required
+                        value={referralForm.authorityName}
+                        onChange={(e) => setReferralForm({ ...referralForm, authorityName: e.target.value })}
+                        placeholder="Authority or office"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Referral date</span>
+                      <input
+                        type="date"
+                        required
+                        value={referralForm.referralDate}
+                        onChange={(e) => setReferralForm({ ...referralForm, referralDate: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <label className="field">
+                    <span>Reference details</span>
+                    <textarea
+                      rows={2}
+                      value={referralForm.referenceDetails}
+                      onChange={(e) => setReferralForm({ ...referralForm, referenceDetails: e.target.value })}
+                      placeholder="Case or reference number, contact notes"
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Follow up</span>
+                    <textarea
+                      rows={2}
+                      value={referralForm.followUp}
+                      onChange={(e) => setReferralForm({ ...referralForm, followUp: e.target.value })}
+                      placeholder="Follow up actions or dates"
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Outcome</span>
+                    <textarea
+                      rows={2}
+                      value={referralForm.outcome}
+                      onChange={(e) => setReferralForm({ ...referralForm, outcome: e.target.value })}
+                      placeholder="Recorded outcome (required before resolving)"
+                    />
+                  </label>
+                  <label className="checkbox-field">
+                    <input
+                      type="checkbox"
+                      checked={contactVerified}
+                      onChange={(e) => setContactVerified(e.target.checked)}
+                    />
+                    <span>I confirm that the contact is verified</span>
+                  </label>
+                  <div className="actions-row">
+                    <button className="button secondary-button" type="submit" disabled={working}>
+                      {editingReferralId ? "Save referral" : "Add referral"}
+                    </button>
+                    {editingReferralId && (
+                      <button className="nav-button" type="button" disabled={working} onClick={resetReferralForm}>
+                        Cancel edit
+                      </button>
+                    )}
+                  </div>
+                </form>
               </div>
 
               <div className="section-block">

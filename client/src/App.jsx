@@ -13,6 +13,8 @@ import LawyerProfilePage from "./features/lawyers/LawyerProfilePage.jsx";
 import ConsultationsPage from "./features/consultations/ConsultationsPage.jsx";
 import AdminIncidentsPage from "./features/admin/AdminIncidentsPage.jsx";
 import AdminLawyersPage from "./features/admin/AdminLawyersPage.jsx";
+import AdminUsersPage from "./features/admin/AdminUsersPage.jsx";
+import AdminResourcesPage from "./features/admin/AdminResourcesPage.jsx";
 import HomePage from "./features/home/HomePage.jsx";
 import NotFoundPage from "./features/notFound/NotFoundPage.jsx";
 
@@ -63,6 +65,12 @@ function Navbar() {
                   </Link>
                   <Link className="nav-link" to="/admin/lawyers">
                     Admin Lawyers
+                  </Link>
+                  <Link className="nav-link" to="/admin/users">
+                    Admin Users
+                  </Link>
+                  <Link className="nav-link" to="/admin/resources">
+                    Admin Resources
                   </Link>
                 </>
               )}
@@ -181,6 +189,22 @@ export default function App() {
               element={
                 <ProtectedRoute roles={["admin"]}>
                   <AdminLawyersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute roles={["admin"]}>
+                  <AdminUsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/resources"
+              element={
+                <ProtectedRoute roles={["admin"]}>
+                  <AdminResourcesPage />
                 </ProtectedRoute>
               }
             />
