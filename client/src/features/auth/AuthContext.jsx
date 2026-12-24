@@ -79,6 +79,16 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  function quickExit() {
+    clearStoredToken();
+    try {
+      sessionStorage.clear();
+    } catch {
+      // Session storage may be unavailable in restricted browsing modes.
+    }
+    setUser(null);
+  }
+
   const value = useMemo(
     () => ({
       user,
@@ -88,6 +98,7 @@ export function AuthProvider({ children }) {
       login,
       logout,
       refreshUser,
+      quickExit,
     }),
     [user, loading]
   );

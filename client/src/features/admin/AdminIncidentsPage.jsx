@@ -238,31 +238,31 @@ export default function AdminIncidentsPage() {
         {!loading && !error && visible.length === 0 && <p className="muted">No incidents found.</p>}
 
         {!loading && !error && visible.length > 0 && (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Incidents" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Tracking ID</th>
-                  <th>Type</th>
-                  <th>Incident date</th>
-                  <th>District</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Submitted</th>
-                  <th>Action</th>
+                  <th scope="col">Tracking ID</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Incident date</th>
+                  <th scope="col">District</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Submitted</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.map((incident) => (
                   <tr key={incident.id}>
-                    <td>{incident.trackingId}</td>
-                    <td>{incident.incidentType.replace(/_/g, " ")}</td>
-                    <td>{formatDate(incident.incidentDate)}</td>
-                    <td>{incident.district}</td>
-                    <td>{incident.priority}</td>
-                    <td>{incident.status.replace(/_/g, " ")}</td>
-                    <td>{formatDateTime(incident.createdAt)}</td>
-                    <td>
+                    <td data-label="Tracking ID">{incident.trackingId}</td>
+                    <td data-label="Type">{incident.incidentType.replace(/_/g, " ")}</td>
+                    <td data-label="Incident date">{formatDate(incident.incidentDate)}</td>
+                    <td data-label="District">{incident.district}</td>
+                    <td data-label="Priority">{incident.priority}</td>
+                    <td data-label="Status">{incident.status.replace(/_/g, " ")}</td>
+                    <td data-label="Submitted">{formatDateTime(incident.createdAt)}</td>
+                    <td data-label="Action">
                       <button className="nav-button" type="button" onClick={() => handleSelect(incident.id)}>
                         View
                       </button>
@@ -299,7 +299,8 @@ export default function AdminIncidentsPage() {
               <div className="section-block">
                 <h3 className="subsection-title">Set category</h3>
                 <div className="inline-action">
-                  <input className="text-input" type="text" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" />
+                  <label className="sr-only" htmlFor="incident-category">Category</label>
+                  <input id="incident-category" className="text-input" type="text" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" />
                   <button className="button secondary-button" type="button" onClick={handleCategorySave} disabled={working}>Save category</button>
                 </div>
               </div>

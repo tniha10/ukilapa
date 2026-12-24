@@ -97,35 +97,35 @@ export default function AdminUsersPage() {
         {!loading && !error && users.length === 0 && <p className="muted">No users found for this role.</p>}
 
         {!loading && users.length > 0 && (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Users" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Role</th>
-                  <th>District</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                  <th>Actions</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">District</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Created</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
                   <tr key={user.id}>
-                    <td>{user.fullName}</td>
-                    <td>{user.email}</td>
-                    <td>{user.phone || "Not set"}</td>
-                    <td>{user.role}</td>
-                    <td>{user.district || "Not set"}</td>
-                    <td>
+                    <td data-label="Name">{user.fullName}</td>
+                    <td data-label="Email">{user.email}</td>
+                    <td data-label="Phone">{user.phone || "Not set"}</td>
+                    <td data-label="Role">{user.role}</td>
+                    <td data-label="District">{user.district || "Not set"}</td>
+                    <td data-label="Status">
                       <span className={`role-badge ${user.isActive ? "badge-verified" : "badge-unverified"}`}>
                         {user.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td>{formatDateTime(user.createdAt)}</td>
-                    <td>
+                    <td data-label="Created">{formatDateTime(user.createdAt)}</td>
+                    <td data-label="Actions">
                       {user.role === "admin" ? (
                         <span className="small-text muted">Protected</span>
                       ) : (
