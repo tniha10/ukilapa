@@ -12,7 +12,7 @@ const SIDEBAR_ITEMS = [
 ];
 
 export default function AdminLayout() {
-  const { user, logout, quickExit } = useAuth();
+  const { user, logout } = useAuth();
   const { copy, language, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
   const t = copy.admin;
@@ -21,11 +21,6 @@ export default function AdminLayout() {
   async function handleLogout() {
     await logout();
     navigate("/login");
-  }
-
-  function handleQuickExit() {
-    quickExit();
-    window.location.replace("https://www.google.com");
   }
 
   return (
@@ -71,9 +66,6 @@ export default function AdminLayout() {
               onClick={toggleLanguage}
             >
               {nav.languageToggle}
-            </button>
-            <button type="button" className="quick-exit-button" onClick={handleQuickExit}>
-              {nav.quickExit}
             </button>
             <button type="button" className="nav-button" onClick={handleLogout}>
               {nav.logout}

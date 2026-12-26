@@ -432,24 +432,6 @@ textarea:focus,
   color: var(--primary-deep);
 }
 
-.quick-exit-button {
-  padding: 0.45rem 0.8rem;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  background: var(--primary);
-  color: #fff;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.quick-exit-button:hover {
-  background: var(--primary-deep);
-  border-color: var(--primary-deep);
-}
-
 /* Shared layout and cards */
 
 .page {
@@ -1446,7 +1428,6 @@ h1 {
   }
 
   .header-actions .language-toggle,
-  .header-actions .quick-exit-button,
   .header-actions .menu-button {
     padding: 0.4rem 0.55rem;
     font-size: 0.82rem;

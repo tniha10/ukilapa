@@ -25,7 +25,7 @@ import { LanguageProvider, useLanguage } from "./shared/LanguageContext.jsx";
 import NavDropdown from "./shared/NavDropdown.jsx";
 
 function Navbar() {
-  const { user, logout, quickExit, loading } = useAuth();
+  const { user, logout, loading } = useAuth();
   const { copy, language, toggleLanguage } = useLanguage();
   const nav = copy.nav;
   const topBar = copy.topBar;
@@ -44,12 +44,6 @@ function Navbar() {
     closeDropdown?.();
     closeMenu();
     await logout();
-  }
-
-  function handleQuickExit() {
-    quickExit();
-    closeMenu();
-    window.location.replace("https://www.google.com");
   }
 
   return (
@@ -153,9 +147,6 @@ function Navbar() {
             onClick={toggleLanguage}
           >
             {nav.languageToggle}
-          </button>
-          <button type="button" className="quick-exit-button" onClick={handleQuickExit}>
-            {nav.quickExit}
           </button>
           {!loading && user && (
             <NavDropdown
