@@ -51,9 +51,8 @@ function toAiResource(row) {
 }
 
 function normalizeAiResponse(data, rows, lang) {
-  const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
   const rawResults = Array.isArray(data?.results) ? data.results : [];
-  if (!answer || rawResults.length === 0) {
+  if (rawResults.length === 0) {
     return fallbackFor(lang);
   }
 
@@ -67,15 +66,14 @@ function normalizeAiResponse(data, rows, lang) {
     const row = byId.get(resourceId);
     if (!row || seen.has(resourceId)) continue;
 
-    // Quotes always come from the approved database row, never from the model.
+    // Quotes always come from the approved database row.
     const quote = (
       lang === "bn"
         ? row.text_bn
         : row.text_en || row.text_bn
     );
     const cleanQuote = String(quote || "").trim();
-    const explanation = typeof item?.explanation === "string" ? item.explanation.trim() : "";
-    if (!cleanQuote || !explanation) continue;
+    if (!cleanQuote) continue;
 
     seen.add(resourceId);
     results.push({
@@ -83,7 +81,6 @@ function normalizeAiResponse(data, rows, lang) {
       lawName: String(row.law_name || "").trim(),
       section: String(row.section || "").trim(),
       quote: cleanQuote,
-      explanation,
       title: row.title,
       url: row.source_url,
       date: row.source_date ? String(row.source_date) : null,
@@ -95,7 +92,7 @@ function normalizeAiResponse(data, rows, lang) {
   }
 
   return {
-    answer,
+    answer: results[0].quote,
     language: lang,
     results,
     sources: results.map(({ title, url, date }) => ({ title, url, date })),
