@@ -26,6 +26,7 @@ function Navbar() {
   const { user, logout, quickExit, loading } = useAuth();
   const { copy, language, toggleLanguage } = useLanguage();
   const nav = copy.nav;
+  const topBar = copy.topBar;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isReporter = user?.role === "client" || user?.role === "witness";
@@ -52,6 +53,31 @@ function Navbar() {
 
   return (
     <header className="site-header">
+      <div className="top-bar">
+        <div className="container top-bar-inner">
+          <span className="top-bar-label">{topBar.label}</span>
+          <ul className="top-bar-numbers">
+            <li>
+              <a href="tel:109" aria-label={`109 ${topBar.women}`}>
+                <strong>109</strong>{" "}
+                <span className="top-bar-number-label" aria-hidden="true">{topBar.women}</span>
+              </a>
+            </li>
+            <li>
+              <a href="tel:999" aria-label={`999 ${topBar.emergency}`}>
+                <strong>999</strong>{" "}
+                <span className="top-bar-number-label" aria-hidden="true">{topBar.emergency}</span>
+              </a>
+            </li>
+            <li>
+              <a href="tel:16699" aria-label={`16699 ${topBar.legalAid}`}>
+                <strong>16699</strong>{" "}
+                <span className="top-bar-number-label" aria-hidden="true">{topBar.legalAid}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
       <div className="container header-inner">
         <Link className="brand brand-link" to="/" onClick={closeMenu}>
           UkilApa
@@ -236,7 +262,6 @@ function Footer() {
         <p className="footer-notice">{footer.aiNotice}</p>
         <div className="footer-bottom">
           <span>{footer.copyright.replace("{year}", String(new Date().getFullYear()))}</span>
-          <span className="bangla-cue" lang="bn">{footer.banglaCue}</span>
           <button
             type="button"
             className="language-toggle"

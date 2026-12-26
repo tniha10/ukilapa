@@ -1,5 +1,11 @@
 export const translations = {
   en: {
+    topBar: {
+      label: "Helplines",
+      women: "Women & Children",
+      emergency: "Emergency",
+      legalAid: "Legal Aid",
+    },
     nav: {
       home: "Home",
       reportIncident: "Report Incident",
@@ -46,20 +52,23 @@ export const translations = {
       legalAid: "16699 — Legal Aid",
       aiNotice:
         "AI safety notice: the AI Legal Assistant gives preliminary information from approved sources only. It is not legal advice or a substitute for a lawyer.",
-      banglaCue: "বাংলায় সহায়তা • আপনি একা নন",
       copyright: "© {year} UkilApa. All rights reserved.",
     },
     home: {
-      label: "Your rights matter. Your voice matters.",
-      title: "Legal Support, Made Accessible for Every Woman.",
+      servicesLabel: "Our services",
+      howLabel: "How it works",
+      supportLabel: "You are not alone",
+      closingLabel: "Take the first step",
+      label: "You are not alone.",
+      title: "There is a way forward.",
       description:
-        "Understand your options, find verified legal support, and take the next step at your own pace — in a calm, private space in English or Bangla.",
-      exploreServices: "Explore Services",
+        "Understand your rights, find support, and take the next step at your own pace.",
+      exploreServices: "Get support",
+      heroReport: "Report an incident",
       howItWorks: "How It Works",
       notAloneTitle: "You are not alone",
       notAloneCopy:
         "Help is here when you need it. Speak with the legal assistant, look for a lawyer, or report an incident privately.",
-      banglaCue: "বাংলা • আপনি একা নন, সহায়তা আছে",
       assistantLink: "Assistant",
       lawyersLink: "Lawyers",
       reportLink: "Report an Incident",
@@ -115,6 +124,12 @@ export const translations = {
     },
   },
   bn: {
+    topBar: {
+      label: "হেল্পলাইন",
+      women: "নারী ও শিশু",
+      emergency: "জরুরি পরিষেবা",
+      legalAid: "আইনি সহায়তা",
+    },
     nav: {
       home: "হোম",
       reportIncident: "ঘটনা রিপোর্ট",
@@ -161,20 +176,23 @@ export const translations = {
       legalAid: "১৬৬৯৯ — আইনি সহায়তা",
       aiNotice:
         "এআই নিরাপত্তা সতর্কতা: এআই আইনি সহায়ক শুধুমাত্র অনুমোদিত উৎস থেকে প্রাথমিক তথ্য দেয়। এটি আইনি পরামর্শ বা আইনজীবীর বিকল্প নয়।",
-      banglaCue: "বাংলায় সহায়তা • আপনি একা নন",
       copyright: "© {year} উকিলআপা। সর্বস্বত্ব সংরক্ষিত।",
     },
     home: {
-      label: "আপনার অধিকার গুরুত্বপূর্ণ। আপনার কণ্ঠও গুরুত্বপূর্ণ।",
-      title: "প্রতিটি নারীর জন্য সহজলভ্য আইনি সহায়তা।",
+      servicesLabel: "আমাদের সেবাসমূহ",
+      howLabel: "যেভাবে কাজ করে",
+      supportLabel: "আপনি একা নন",
+      closingLabel: "প্রথম পদক্ষেপ নিন",
+      label: "আপনি একা নন।",
+      title: "সামনে এগোনোর পথ আছে।",
       description:
-        "নিজের বিকল্পগুলো বুঝুন, যাচাইকৃত আইনি সহায়তা খুঁজুন এবং শান্ত ও গোপনীয় স্থানে নিজের গতিতে পরবর্তী পদক্ষেপ নিন — বাংলা বা ইংরেজিতে।",
-      exploreServices: "সেবাগুলো দেখুন",
+        "আপনার অধিকার বুঝুন, সহায়তা খুঁজুন এবং নিজের গতিতে পরবর্তী পদক্ষেপ নিন।",
+      exploreServices: "সহায়তা নিন",
+      heroReport: "ঘটনা রিপোর্ট করুন",
       howItWorks: "যেভাবে কাজ করে",
       notAloneTitle: "আপনি একা নন",
       notAloneCopy:
         "প্রয়োজনে সহায়তা এখানেই আছে। আইনি সহায়কের সঙ্গে কথা বলুন, আইনজীবী খুঁজুন, অথবা গোপনীয়ভাবে ঘটনা রিপোর্ট করুন।",
-      banglaCue: "বাংলা • আপনি একা নন, সহায়তা আছে",
       assistantLink: "আইনি সহায়ক",
       lawyersLink: "আইনজীবী",
       reportLink: "ঘটনা রিপোর্ট করুন",
