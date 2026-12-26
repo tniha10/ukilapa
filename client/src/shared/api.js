@@ -335,3 +335,65 @@ export async function askAssistant(question, lang = "en") {
     auth: true,
   });
 }
+
+export async function getCommunityPosts() {
+  return request("/api/community/posts", { auth: true });
+}
+
+export async function createCommunityPost(body) {
+  return request("/api/community/posts", {
+    method: "POST",
+    body: { body },
+    auth: true,
+  });
+}
+
+export async function deleteCommunityPost(id) {
+  return request(`/api/community/posts/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    auth: true,
+  });
+}
+
+export async function flagCommunityPost(id) {
+  return request(`/api/community/posts/${encodeURIComponent(id)}/flag`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export async function hideCommunityPost(id) {
+  return request(`/api/community/posts/${encodeURIComponent(id)}/hide`, {
+    method: "PATCH",
+    auth: true,
+  });
+}
+
+export async function createCommunityComment(postId, body) {
+  return request(`/api/community/posts/${encodeURIComponent(postId)}/comments`, {
+    method: "POST",
+    body: { body },
+    auth: true,
+  });
+}
+
+export async function deleteCommunityComment(id) {
+  return request(`/api/community/comments/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    auth: true,
+  });
+}
+
+export async function flagCommunityComment(id) {
+  return request(`/api/community/comments/${encodeURIComponent(id)}/flag`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export async function hideCommunityComment(id) {
+  return request(`/api/community/comments/${encodeURIComponent(id)}/hide`, {
+    method: "PATCH",
+    auth: true,
+  });
+}

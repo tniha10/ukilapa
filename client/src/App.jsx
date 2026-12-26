@@ -13,6 +13,7 @@ import LawyersPage from "./features/lawyers/LawyersPage.jsx";
 import LawyerProfilePage from "./features/lawyers/LawyerProfilePage.jsx";
 import ConsultationsPage from "./features/consultations/ConsultationsPage.jsx";
 import AssistantPage from "./features/assistant/AssistantPage.jsx";
+import CommunityPage from "./features/community/CommunityPage.jsx";
 import AdminIncidentsPage from "./features/admin/AdminIncidentsPage.jsx";
 import AdminLawyersPage from "./features/admin/AdminLawyersPage.jsx";
 import AdminUsersPage from "./features/admin/AdminUsersPage.jsx";
@@ -116,6 +117,9 @@ function Navbar() {
               )}
               <Link className="nav-link" to="/assistant" onClick={closeMenu}>
                 {nav.assistant}
+              </Link>
+              <Link className="nav-link" to="/community" onClick={closeMenu}>
+                {nav.community}
               </Link>
               {isAdmin && (
                 <NavDropdown
@@ -358,6 +362,14 @@ function Shell() {
             element={
               <ProtectedRoute>
                 <AssistantPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/community"
+            element={
+              <ProtectedRoute>
+                <CommunityPage />
               </ProtectedRoute>
             }
           />

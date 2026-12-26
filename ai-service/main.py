@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from rag import answer_question
+from matching import answer_question
 
 app = FastAPI(title="UkilApa Legal Assistant")
 

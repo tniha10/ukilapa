@@ -49,15 +49,15 @@ export default function AssistantPage() {
         <p className="eyebrow">Legal assistant</p>
         <h1>Ask a question</h1>
         <p className="lead">
-          Describe your situation in English or Bangla. The assistant explains which approved
-          laws may be relevant, using passages from verified sources only.
+          Ask in English or Bangla. The assistant finds matching passages from approved
+          legal resources and shows each quote with its source.
         </p>
 
         <div className="notice-box" role="note">
           <p><strong>This is preliminary information, not legal advice or a substitute for a lawyer.</strong></p>
           <p>
-            Questions are sent to an external AI service. Do not include names, phone numbers or
-            addresses.
+            Questions are matched by keyword against approved sources. Do not include names,
+            phone numbers or addresses.
           </p>
         </div>
 
@@ -104,7 +104,6 @@ export default function AssistantPage() {
                             {!result.lawName && !result.section && <strong>Relevant legal source</strong>}
                           </p>
                           <blockquote className="summary-text">“{result.quote}”</blockquote>
-                          <p className="summary-text">{result.explanation}</p>
                           <p className="small-text">
                             {result.url ? (
                               <a href={result.url} target="_blank" rel="noopener noreferrer">
