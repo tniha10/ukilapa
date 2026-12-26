@@ -1,84 +1,143 @@
 # UkilApa
 
-Women-centric legal aid web app with English and Bangla interfaces. The React client talks to an Express API backed by PostgreSQL; a small FastAPI service answers legal questions by matching keywords against approved resources.
+A women-centric legal aid and support web app for Bangladesh, available in English and Bangla.
+
+**Live website:** https://ukilapa.vercel.app  
+**API health check:** https://ukilapa-api.vercel.app/api/health
 
 ## Features
 
-- **Accounts & safety**: email/password sessions, role-based access, helplines bar (109, 999, 16699), quick exit, and language toggle.
-- **Incident reporting** (`client`, `witness`): confidential reports with a private tracking ID, status lookup, and status history; reporter identity is never returned in incident responses.
-- **Case summaries** (`client`): private notes with an optional generated summary.
-- **Lawyers & consultations**: searchable lawyer directory with profiles and admin verification; consultation requests and messages between clients, lawyers, and admins.
-- **Legal assistant**: English/Bangla keyword and synonym matching over approved `legal_resources`, returning exact stored quotes with sources, or a safety fallback. No LLM, embeddings, or external AI API.
-- **Community** (`/community`): anonymous posts and comments, "Verified lawyer" labels for verified lawyers' comments, own-content deletion, flagging, and admin hiding. Incident links/tracking IDs are rejected; safety guidance tells users not to share names, phones, or places and to call 999 or 109 in danger.
-- **Admin console** (`/admin`): dedicated sidebar layout (Dashboard, Reports, Lawyers, Users, Resources, Community moderation) without the public navbar; admins land here after login.
+- **Accounts and safety:** email/password and Google sign-in, role-based access, helpline bar (109, 999, 16699), quick exit and language toggle.
+- **Incident reporting:** confidential reports with a private tracking ID and status history. Reporter identity is never returned in incident responses.
+- **Case summaries:** private notes with an optional generated summary.
+- **Lawyers and consultations:** searchable directory, admin verification, consultation requests and messaging.
+- **Legal assistant:** English/Bangla keyword and synonym matching over approved legal resources. It returns stored quotes with sources, or a safety fallback. It uses no LLM or external AI API.
+- **Community:** anonymous posts and comments, "Verified lawyer" labels, flagging and admin moderation.
+- **Admin console:** dashboard, reports, lawyers, users, resources and community moderation.
 
-## Structure
+## Tech Stack
 
-- `client/` — React + Vite frontend, organised by feature under `client/src/features/`
-- `server/` — Node + Express (ES modules) backend; `server/schema.sql` and `server/src/scripts/`
-- `ai-service/` — FastAPI keyword matcher (`main.py`, `matching.py`)
+| Part | Technology |
+| --- | --- |
+| Frontend | React 18, React Router, Vite |
+| Backend | Node.js, Express (ES modules) |
+| Database | PostgreSQL (Neon in production) |
+| Assistant service | Python, FastAPI |
+| Hosting | Vercel (website and API) |
 
-Server features follow routes → service → repository and enforce role checks with `requireAuth` / `requireRole`.
+## Project Structure
 
-## Setup
+```
+ukilapa/
+├── client/       React frontend, organised by feature
+├── server/       Express API, schema and setup scripts
+└── ai-service/   FastAPI keyword matcher
+```
 
-Prerequisites: Node.js (LTS), npm, PostgreSQL, and Python 3.10+ (for the optional assistant service).
-
-1. Copy the example environment files and fill in local values (never commit `.env`):
-
-   ```bash
-   cp server/.env.example server/.env
-   cp client/.env.example client/.env
-   ```
-
-   `server/.env` needs `DATABASE_URL`, `FRONTEND_ORIGIN` (default `http://localhost:5173`), `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `AI_SERVICE_URL` (default `http://localhost:8000`). `client/.env` needs `VITE_API_URL` (default `http://localhost:3001`).
-
-2. Install dependencies and initialise the database:
-
-   ```bash
-   cd server && npm install && npm run db:setup && npm run seed:admin
-   cd ../client && npm install
-   ```
-
-   `seed:admin` creates the first admin from `ADMIN_*` values and does nothing if that email already exists.
-
-3. Start the API (`http://localhost:3001`, health at `GET /api/health`):
-
-   ```bash
-   cd server && npm run dev
-   ```
-
-4. Start the client (`http://localhost:5173`):
-
-   ```bash
-   cd client && npm run dev
-   ```
-
-5. For the legal assistant, start the Python service in a separate terminal:
-
-   ```bash
-   cd ai-service
-   pip install -r requirements.txt
-   uvicorn main:app --host 127.0.0.1 --port 8000
-   ```
-
-The server only accepts CORS requests from `FRONTEND_ORIGIN`.
+Server features follow **routes → service → repository**. Roles are checked on the server.
 
 ## Roles
 
-| Role | Registration | Access |
+| Role | Registration | Main access |
 | --- | --- | --- |
-| `client` | Self-register | Report incidents, private case summaries, consultations, lawyer directory, assistant, community, own dashboard and profile |
-| `witness` | Self-register | Report incidents, status lookup, consultations, lawyer directory, assistant, community, own dashboard and profile |
-| `lawyer` | Self-register; verification set by admin | Lawyer profile, consultations, assistant, community; verified lawyers' community comments are labelled "Verified lawyer" |
-| `admin` | Seed only (`npm run seed:admin`) | Dedicated `/admin` console: dashboard stats, incident reports/notes/status/referrals, lawyer verification, user management, approved resources, community hiding |
+| Client | Self-register | Incident reports, case summaries, consultations, lawyer directory, assistant, community |
+| Witness | Self-register | Incident reports, status lookup, consultations, lawyer directory, assistant, community |
+| Lawyer | Self-register, verified by admin | Lawyer profile, consultations, assistant, community |
+| Admin | Seed script only | `/admin` console |
 
-Admin routes and actions are role-checked on the server.
+## Getting Started
 
-## Not tested or finished
+### Prerequisites
 
-- No automated test suite or CI: verification so far is manual API/browser checks, `node --check`, `npm run build`, and ad-hoc mocked service checks.
-- The assistant is keyword/synonym matching only, not a legal expert system; coverage depends on the approved resources loaded by admins and the synonym list in `ai-service/matching.py`.
-- No email/SMS notifications, file uploads, or production deployment/backup configuration.
-- Community flags are counted for review but do not auto-hide content; an admin must hide posts or comments manually.
-- No end-to-end browser tests for the admin sidebar, login redirect, or bilingual layouts across screen sizes.
+Node.js (LTS), npm, PostgreSQL, and Python 3.10+ for the assistant.
+
+### 1. Environment files
+
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
+
+Never commit `.env` files.
+
+**`server/.env`**
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port (default `3001`) |
+| `FRONTEND_ORIGIN` | Website address allowed by CORS |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `DB_SSL` | `true` for hosted databases such as Neon |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin account |
+| `AI_SERVICE_URL` | Assistant address (default `http://localhost:8000`) |
+| `GOOGLE_CLIENT_ID` | Google sign-in |
+
+**`client/.env`**
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | API address (default `http://localhost:3001`) |
+| `VITE_GOOGLE_CLIENT_ID` | Google sign-in |
+
+### 2. Backend
+
+```bash
+cd server
+npm install
+npm run db:setup
+npm run seed:admin
+npm run dev
+```
+
+The API runs at `http://localhost:3001`.
+
+### 3. Frontend (new terminal)
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The website runs at `http://localhost:5173`.
+
+### 4. Legal assistant (new terminal)
+
+```bash
+cd ai-service
+pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+## Deployment
+
+The website and API are two separate Vercel projects from this repository.
+
+| Project | Root directory | Preset |
+| --- | --- | --- |
+| `ukilapa` | `client` | Vite |
+| `ukilapa-api` | `server` | Express |
+
+- Add the environment variables above in each Vercel project, then redeploy.
+- Set `FRONTEND_ORIGIN` to `https://ukilapa.vercel.app`.
+- Set `VITE_API_URL` to `https://ukilapa-api.vercel.app`.
+- Add the website address to the Google OAuth client's authorized JavaScript origins.
+
+The assistant service is not included in these two Vercel projects.
+
+## Limitations
+
+- No automated tests or CI.
+- The assistant is not a legal expert system. Its coverage depends on the approved resources and synonym list.
+- No email/SMS notifications or file uploads.
+- No database backup setup is documented.
+- Flagged community content is not hidden automatically.
+
+## Team
+
+CSE327 Software Engineering, Section 3, Group 7
+
+- Tahsina Mamun
+- Sudipta Karmaker
+- Raisa Jarin Islam
+- Mekdad Hossain Abir
