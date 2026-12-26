@@ -20,8 +20,8 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      await login(form);
-      navigate("/dashboard");
+      const loggedInUser = await login(form);
+      navigate(loggedInUser.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       setError(err.message || "Login failed");
     } finally {

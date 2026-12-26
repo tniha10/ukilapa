@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext.jsx";
 import LoginPage from "./features/auth/LoginPage.jsx";
 import RegisterPage from "./features/auth/RegisterPage.jsx";
@@ -14,6 +14,7 @@ import LawyerProfilePage from "./features/lawyers/LawyerProfilePage.jsx";
 import ConsultationsPage from "./features/consultations/ConsultationsPage.jsx";
 import AssistantPage from "./features/assistant/AssistantPage.jsx";
 import CommunityPage from "./features/community/CommunityPage.jsx";
+import AdminLayout from "./features/admin/AdminLayout.jsx";
 import AdminIncidentsPage from "./features/admin/AdminIncidentsPage.jsx";
 import AdminLawyersPage from "./features/admin/AdminLawyersPage.jsx";
 import AdminUsersPage from "./features/admin/AdminUsersPage.jsx";
@@ -34,7 +35,6 @@ function Navbar() {
   const isClient = user?.role === "client";
   const canUseConsultations =
     user?.role === "client" || user?.role === "lawyer" || user?.role === "admin";
-  const isAdmin = user?.role === "admin";
 
   function closeMenu() {
     setMenuOpen(false);
@@ -121,30 +121,6 @@ function Navbar() {
               <Link className="nav-link" to="/community" onClick={closeMenu}>
                 {nav.community}
               </Link>
-              {isAdmin && (
-                <NavDropdown
-                  className="nav-group-wrap"
-                  label={nav.admin}
-                  ariaLabel={nav.adminMenu}
-                >
-                  {(closeDropdown) => (
-                    <>
-                      <Link className="dropdown-item" to="/admin/incidents" onClick={() => { closeDropdown(); closeMenu(); }}>
-                        {nav.adminIncidents}
-                      </Link>
-                      <Link className="dropdown-item" to="/admin/lawyers" onClick={() => { closeDropdown(); closeMenu(); }}>
-                        {nav.adminLawyers}
-                      </Link>
-                      <Link className="dropdown-item" to="/admin/users" onClick={() => { closeDropdown(); closeMenu(); }}>
-                        {nav.adminUsers}
-                      </Link>
-                      <Link className="dropdown-item" to="/admin/resources" onClick={() => { closeDropdown(); closeMenu(); }}>
-                        {nav.adminResources}
-                      </Link>
-                    </>
-                  )}
-                </NavDropdown>
-              )}
             </>
           )}
           {!loading && !user && (
@@ -281,7 +257,7 @@ function Footer() {
   );
 }
 
-function Shell() {
+function PublicLayout() {
   const { copy } = useLanguage();
 
   return (
@@ -289,7 +265,34 @@ function Shell() {
       <a className="skip-link" href="#main-content">{copy.nav.skipToContent}</a>
       <Navbar />
       <div id="main-content" className="app-main" tabIndex={-1}>
-        <Routes>
+        <Outlet />
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+function Shell() {
+  return (
+    <Routes>
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+        <Route path="incidents" element={<AdminIncidentsPage />} />
+        <Route path="lawyers" element={<AdminLawyersPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="resources" element={<AdminResourcesPage />} />
+        <Route path="community" element={<CommunityPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -373,43 +376,9 @@ function Shell() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/admin/incidents"
-            element={
-              <ProtectedRoute roles={["admin"]}>
-                <AdminIncidentsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/lawyers"
-            element={
-              <ProtectedRoute roles={["admin"]}>
-                <AdminLawyersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute roles={["admin"]}>
-                <AdminUsersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/resources"
-            element={
-              <ProtectedRoute roles={["admin"]}>
-                <AdminResourcesPage />
-              </ProtectedRoute>
-            }
-          />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </div>
-      <Footer />
-    </div>
+      </Route>
+    </Routes>
   );
 }
 
