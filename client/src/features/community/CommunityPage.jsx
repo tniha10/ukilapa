@@ -254,9 +254,10 @@ export default function CommunityPage() {
                         {post.comments.map((comment) => (
                           <div key={comment.id} className="message-item">
                             <div className="message-meta">
-                              <strong>{authorLabel(comment.authorType)}</strong>
-                              {comment.authorType === "verified_lawyer" && (
-                                <> <span className="role-badge badge-verified">{t.verifiedLawyer}</span></>
+                              {comment.authorType === "verified_lawyer" ? (
+                                <span className="role-badge badge-verified">{t.verifiedLawyer}</span>
+                              ) : (
+                                <strong>{authorLabel(comment.authorType)}</strong>
                               )}
                               <span className="muted"> · {formatDateTime(comment.createdAt)}</span>
                             </div>
