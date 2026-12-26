@@ -3,6 +3,7 @@ import {
   clearStoredToken,
   getCurrentUser,
   getStoredToken,
+  googleAuth,
   loginUser,
   logoutUser,
   registerUser,
@@ -62,6 +63,13 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function loginWithGoogle(payload) {
+    const data = await googleAuth(payload);
+    setStoredToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }
+
   async function logout() {
     try {
       await logoutUser();
@@ -86,6 +94,7 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       register,
       login,
+      loginWithGoogle,
       logout,
       refreshUser,
     }),

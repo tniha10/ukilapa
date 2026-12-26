@@ -1,17 +1,23 @@
 import crypto from "node:crypto";
+import { OAuth2Client } from "google-auth-library";
+import { env } from "../../config/env.js";
 import { hashPassword, verifyPassword } from "../../shared/password.js";
 import { generateSessionToken, getSessionExpiry, hashToken } from "../../shared/tokens.js";
 import {
+  createGoogleUser,
   createSession,
   createUser,
   deleteSessionByTokenHash,
   findActiveSessionByTokenHash,
   findUserByEmail,
+  findUserByGoogleSub,
 } from "./auth.repository.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9+()\-\s]{7,20}$/;
 const ALLOWED_ROLES = new Set(["client", "witness", "lawyer"]);
+
+const googleClient = new OAuth2Client();
 
 const loginAttempts = new Map();
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -173,6 +179,73 @@ export async function login(payload, ip) {
   }
 
   clearLoginFailures(key);
+  const session = await createUserSession(user.id);
+
+  return {
+    token: session.token,
+    user: toSafeUser(user),
+  };
+}
+
+async function verifyGoogleCredential(credential) {
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw makeHttpError(503, "Google sign-in is not set up");
+  }
+
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: String(credential || ""),
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    return ticket.getPayload();
+  } catch (error) {
+    console.error("Google token check failed:", error.message);
+    throw makeHttpError(401, "Google sign-in failed. Please try again.");
+  }
+}
+
+export async function loginWithGoogle(payload) {
+  const profile = await verifyGoogleCredential(payload.credential);
+
+  if (!profile?.sub || !profile.email || !profile.email_verified) {
+    throw makeHttpError(401, "Your Google email is not verified");
+  }
+
+  const email = normalizeEmail(profile.email);
+  let user = await findUserByGoogleSub(profile.sub);
+
+  if (!user) {
+    // Registration does not verify emails, so never attach Google to an
+    // existing password account just because the email matches.
+    if (await findUserByEmail(email)) {
+      throw makeHttpError(
+        409,
+        "An account with this email already exists. Log in with your password."
+      );
+    }
+
+    const role = String(payload.role || "").trim().toLowerCase();
+    if (!ALLOWED_ROLES.has(role)) {
+      throw makeHttpError(
+        400,
+        "To create an account, open Register, choose who you are, then sign up with Google."
+      );
+    }
+
+    const name = normalizeName(profile.name);
+    user = await createGoogleUser({
+      id: crypto.randomUUID(),
+      fullName: name.length >= 2 ? name : email.split("@")[0],
+      email,
+      role,
+      googleSub: profile.sub,
+    });
+  }
+
+  if (!user.is_active) {
+    throw makeHttpError(401, "Account is not active");
+  }
+
   const session = await createUserSession(user.id);
 
   return {

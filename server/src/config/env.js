@@ -10,6 +10,7 @@ const ADMIN_NAME = process.env.ADMIN_NAME;
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 
 if (!FRONTEND_ORIGIN) {
   throw new Error("FRONTEND_ORIGIN is required");
@@ -28,4 +29,5 @@ export const env = {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   AI_SERVICE_URL,
+  GOOGLE_CLIENT_ID,
 };

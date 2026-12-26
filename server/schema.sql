@@ -62,6 +62,23 @@ CREATE INDEX IF NOT EXISTS idx_lawyers_user_id ON lawyers(user_id);
 
 ALTER TABLE lawyers ALTER COLUMN user_id DROP NOT NULL;
 
+CREATE TABLE IF NOT EXISTS case_summaries (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  parties TEXT NOT NULL,
+  incident_date DATE,
+  facts TEXT NOT NULL,
+  desired_outcome TEXT,
+  summary TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_case_summaries_user_id ON case_summaries(user_id);
+
 CREATE TABLE IF NOT EXISTS consultation_requests (
   id TEXT PRIMARY KEY,
   lawyer_id TEXT NOT NULL REFERENCES lawyers(id) ON DELETE CASCADE,
@@ -92,23 +109,6 @@ VALUES
   ('sample-lawyer-2', NULL, 'Adv. Farzana Akter', ARRAY['Child custody', 'Divorce and maintenance'], 'Chattogram', 6, 'Bangla, English', 'Sample profile for directory demonstration. Supports clients with family and custody matters.', FALSE, TRUE),
   ('sample-lawyer-3', NULL, 'Adv. Samira Hossain', ARRAY['Sexual harassment', 'Gender-based discrimination'], 'Sylhet', 10, 'Bangla, English', 'Sample profile for directory demonstration. Focused on workplace and rights-based cases.', FALSE, TRUE)
 ON CONFLICT (id) DO NOTHING;
-
-CREATE TABLE IF NOT EXISTS case_summaries (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  category TEXT NOT NULL,
-  parties TEXT NOT NULL,
-  incident_date DATE,
-  facts TEXT NOT NULL,
-  desired_outcome TEXT,
-  summary TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'draft',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_case_summaries_user_id ON case_summaries(user_id);
 
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS category TEXT;
 ALTER TABLE lawyers ADD COLUMN IF NOT EXISTS verified_by TEXT REFERENCES users(id) ON DELETE SET NULL;
@@ -202,3 +202,7 @@ CREATE TABLE IF NOT EXISTS community_comment_flags (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (comment_id, user_id)
 );
+
+-- Google sign-in
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
+import GoogleSignInButton from "./GoogleSignInButton.jsx";
 
 const initialForm = {
   fullName: "",
@@ -29,7 +30,7 @@ const ACCOUNT_TYPES = [
 ];
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
@@ -50,6 +51,25 @@ export default function RegisterPage() {
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Registration failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    if (!form.role) {
+      setError("Choose who you are registering as, then click the Google button again.");
+      return;
+    }
+
+    setError("");
+    setSubmitting(true);
+
+    try {
+      await loginWithGoogle({ credential, role: form.role });
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Google sign-up failed");
     } finally {
       setSubmitting(false);
     }
@@ -135,6 +155,8 @@ export default function RegisterPage() {
             {submitting ? "Creating account..." : "Register"}
           </button>
         </form>
+
+        <GoogleSignInButton text="signup_with" onCredential={handleGoogle} onError={setError} />
 
         <p className="form-footer">
           Already have an account? <Link to="/login">Log in</Link>

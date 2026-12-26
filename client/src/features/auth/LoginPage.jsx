@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
+import GoogleSignInButton from "./GoogleSignInButton.jsx";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -24,6 +25,20 @@ export default function LoginPage() {
       navigate(loggedInUser.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       setError(err.message || "Login failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const loggedInUser = await loginWithGoogle({ credential });
+      navigate(loggedInUser.role === "admin" ? "/admin" : "/dashboard");
+    } catch (err) {
+      setError(err.message || "Google sign-in failed");
     } finally {
       setSubmitting(false);
     }
@@ -65,6 +80,8 @@ export default function LoginPage() {
             {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
+
+        <GoogleSignInButton text="signin_with" onCredential={handleGoogle} onError={setError} />
 
         <p className="form-footer">
           Need an account? <Link to="/register">Register</Link>

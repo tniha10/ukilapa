@@ -67,6 +67,13 @@ export async function loginUser(payload) {
   });
 }
 
+export async function googleAuth(payload) {
+  return request("/api/auth/google", {
+    method: "POST",
+    body: payload,
+  });
+}
+
 export async function logoutUser() {
   return request("/api/auth/logout", {
     method: "POST",
