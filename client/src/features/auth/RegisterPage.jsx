@@ -7,8 +7,26 @@ const initialForm = {
   email: "",
   phone: "",
   password: "",
-  role: "client",
+  role: "",
 };
+
+const ACCOUNT_TYPES = [
+  {
+    value: "client",
+    title: "Client",
+    description: "I need legal help for myself.",
+  },
+  {
+    value: "witness",
+    title: "Witness",
+    description: "I saw an incident and want to report it.",
+  },
+  {
+    value: "lawyer",
+    title: "Lawyer",
+    description: "I provide legal services to clients.",
+  },
+];
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -45,6 +63,26 @@ export default function RegisterPage() {
         <p className="lead">Create an account to access UkilApa services.</p>
 
         <form className="form" onSubmit={handleSubmit}>
+          <fieldset className="account-types">
+            <legend>I am registering as</legend>
+            {ACCOUNT_TYPES.map((type) => (
+              <label key={type.value} className="account-type">
+                <input
+                  type="radio"
+                  name="role"
+                  value={type.value}
+                  checked={form.role === type.value}
+                  onChange={handleChange}
+                  required
+                />
+                <span className="account-type-text">
+                  <strong>{type.title}</strong>
+                  <small>{type.description}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
           <label className="field">
             <span>Full name</span>
             <input
@@ -77,15 +115,6 @@ export default function RegisterPage() {
               onChange={handleChange}
               placeholder="e.g. 01XXXXXXXXX"
             />
-          </label>
-
-          <label className="field">
-            <span>Role</span>
-            <select name="role" value={form.role} onChange={handleChange}>
-              <option value="client">Client</option>
-              <option value="witness">Witness</option>
-              <option value="lawyer">Lawyer</option>
-            </select>
           </label>
 
           <label className="field">

@@ -1483,3 +1483,49 @@ h1 {
     color: var(--primary);
   }
 }
+
+/* Account type choice on the register page */
+.account-types {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.account-types legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.account-type {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.account-type:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.account-type input {
+  margin-top: 0.3rem;
+  accent-color: var(--primary);
+}
+
+.account-type-text {
+  display: grid;
+}
+
+.account-type-text small {
+  color: var(--muted);
+}
